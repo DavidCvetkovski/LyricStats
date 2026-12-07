@@ -254,10 +254,10 @@ export default function Home() {
           </p>
 
           <div className="flex flex-wrap gap-3">
-            <Link href="/artist?name=Jala%20Brat&min=500" className="pill">
+            <Link href="/?name=Jala%20Brat" className="pill">
               Read Jala Brat →
             </Link>
-            <Link href="/artist?name=Buba%20Corelli&min=500" className="pill">
+            <Link href="/?name=Buba%20Corelli" className="pill">
               Read Buba Corelli →
             </Link>
             <Link href="/song" className="pill pill-ghost">

@@ -25,9 +25,8 @@ const mono = JetBrains_Mono({
 });
 
 const DESCRIPTION =
-  "Explore songs and artists through their words, lines and repetitions. " +
-  "Read Issue 02: " +
-  "The hit that wouldn’t stay in 2012, on pop’s second lives.";
+  "Read an artist's whole catalogue as numbers: vocabulary, lexical variety, " +
+  "chorus share, repetition and their most frequent words. Then read any song closely.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

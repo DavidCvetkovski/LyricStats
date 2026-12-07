@@ -45,7 +45,7 @@ export function Masthead() {
             <nav className="issue-picker-panel" aria-label="Issues">
               <div className="issue-picker-heading"><span>The journal</span><span>{String(issues.length).padStart(2, "0")} issues</span></div>
               {issues.map((issue, index) => (
-                <Link key={issue.id} href={issue.href} prefetch={false} onClick={close} className="issue-picker-row" aria-current={pathname === issue.href || (pathname === "/" && index === 0) ? "page" : undefined}>
+                <Link key={issue.id} href={issue.href} prefetch={false} onClick={close} className="issue-picker-row" aria-current={pathname === issue.href ? "page" : undefined}>
                   <span className={`issue-miniature ${index === 0 ? "is-latest" : ""}`} aria-hidden="true"><span>LS</span><b>{issue.id}</b></span>
                   <span className="min-w-0"><span className="issue-picker-kicker">Issue {issue.id}{index === 0 ? " · Latest" : ""}</span><span className="issue-picker-title">{issue.title}</span></span>
                   <span className="issue-picker-arrow" aria-hidden="true">↗</span>
@@ -56,12 +56,12 @@ export function Masthead() {
           </details>
           <p className="masthead-note">Music, read closely.</p>
         </div>
-        <Link href="/" className="masthead-wordmark" aria-label="LyricStats — front page">LyricStats</Link>
+        <Link href="/" className="masthead-wordmark" aria-label="LyricStats — home">LyricStats</Link>
         <nav className="masthead-nav" aria-label="Main navigation">
           {[
-            {href: "/", label: "Journal", active: pathname === "/" || pathname.startsWith("/issues")},
-            {href: "/song", label: "Songs", active: pathname === "/song"},
-            {href: "/artist", label: "Artists", active: pathname === "/artist"},
+            {href: "/", label: "Artists", active: pathname === "/"},
+            {href: "/song", label: "Songs", active: pathname.startsWith("/song")},
+            {href: "/issues", label: "Journal", active: pathname.startsWith("/issues")},
           ].map(item => <Link key={item.href} href={item.href} prefetch={false} data-active={item.active} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link>)}
         </nav>
       </div>
