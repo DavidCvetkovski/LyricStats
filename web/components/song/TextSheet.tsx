@@ -74,7 +74,7 @@ function preview(rows: Row[], lines: number): Row[] {
 
 /**
  * The words, with the reading's marks in the margins: the returning line
- * underlined and counted, the title highlighted where it is sung, the time
+ * ruled in the margin and counted, the title set in oxblood where it is sung, the time
  * each line lands when the transcription is timed, and the silences between
  * lines drawn as rules. Folded to its first lines until asked for, opened by
  * a #text link, and readable plain for copying.
@@ -220,8 +220,8 @@ export function TextSheet({ song }: { song: SongPayload }) {
 
       {marked && (
         <p className="mt-5 text-[0.78rem] italic text-ink-mute">
-          {hooks.size ? "Underlined in oxblood: the line that comes back. " : ""}
-          {drops.size ? "Highlighted: the title, where it is sung. " : ""}
+          {hooks.size ? "Ruled in the margin: the line that comes back. " : ""}
+          {drops.size ? "In oxblood: the title, where it is sung. " : ""}
           {times ? "The minutes in the margin are from the timed transcription." : ""}
         </p>
       )}

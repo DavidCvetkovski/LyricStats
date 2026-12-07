@@ -417,6 +417,8 @@ input[type="number"].field::-webkit-inner-spin-button {
 }
 .song-words {
   overflow-wrap: anywhere;
+  padding-left: 0.85rem;
+  border-left: 2px solid transparent;
 }
 .song-note {
   font-family: var(--font-sans);
@@ -426,18 +428,19 @@ input[type="number"].field::-webkit-inner-spin-button {
   color: var(--accent);
   white-space: nowrap;
 }
+/* The returning line: set in ink and italic, with an oxblood rule in the
+   margin, the way an editor marks a passage. */
 .song-line.is-hook .song-words {
   color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
+  font-style: italic;
+  border-left-color: var(--accent);
 }
+/* The title where it is sung: set in the paper's oxblood, a touch heavier. */
 mark.song-drop {
-  background: var(--highlight);
-  color: inherit;
-  padding: 0 0.12em;
-  border-radius: 2px;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 0;
 }
 .song-header {
   font-family: var(--font-sans);
