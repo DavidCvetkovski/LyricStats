@@ -1,7 +1,7 @@
 import sqlite3
 import re
 import time
-import os
+import unicodedata
 
 start = time.time()
 db_path = "data/lrclib/_song_stat.db"
@@ -27,8 +27,6 @@ for c_key in artists:
 
 print(f"Generated {len(canonical_map)} mappings.", flush=True)
 
-import unicodedata
-
 
 def normalize_key(name: str) -> str:
     if not name:
@@ -51,7 +49,7 @@ conn.execute("PRAGMA cache_size=1000000")
 # check if we already have song_stat_new
 try:
     conn.execute("DROP TABLE song_stat_new")
-except:
+except sqlite3.OperationalError:
     pass
 
 conn.execute("""

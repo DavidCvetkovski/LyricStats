@@ -26,3 +26,6 @@ scratch/
 
 # Build outputs of the scripts (signature plans, logs)
 output/
+
+# Local dev server logs
+*.log
