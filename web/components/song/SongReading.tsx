@@ -40,12 +40,31 @@ function lineList(at: number[]): string {
   return `lines ${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
 }
 
-export function SongReading({ song }: { song: SongPayload }) {
+/**
+ * A first word timed past the middle of the song is a synced-lyrics file
+ * missing its opening lines, not a long intro; drop the timings that hang on it.
+ */
+function plausibleTiming(song: SongPayload): SongPayload {
+  const r = song.reading;
+  if (!r || r.first == null || !r.duration || r.first <= r.duration * 0.5) return song;
+  const { first: _first, ...p } = song.percentiles;
+  void _first;
+  return { ...song, reading: { ...r, first: null }, percentiles: p };
+}
+
+/** "thriller night" → "Thriller night": stored hook lines are lower-cased for matching. */
+function sentenceCase(line: string): string {
+  return line.charAt(0).toUpperCase() + line.slice(1);
+}
+
+export function SongReading({ song: given }: { song: SongPayload }) {
+  const song = plausibleTiming(given);
   const r = song.reading;
   const p = song.percentiles;
   const by = artistName(song.artist);
   const full = song.analysis_complete && !!r && song.lyrics.trim().length > 0;
-  const hook = full && !!r.top_line && (r.top_line_n ?? 0) >= 3;
+  // A stored hook of "♪" (lines with no letters) predates the reader skipping them.
+  const hook = full && !!r.top_line && /\p{L}/u.test(r.top_line) && (r.top_line_n ?? 0) >= 3;
   const clock = full && Array.isArray(r.curve) && !!r.duration;
   const archive = song.archive_songs > 0 && Object.keys(p).length > 0;
 
@@ -168,7 +187,7 @@ export function SongReading({ song }: { song: SongPayload }) {
                     One line keeps <em className="not-italic text-accent">coming back.</em>
                   </h2>
                   <blockquote translate="no" className="display mt-8 text-3xl sm:text-4xl leading-tight break-words">
-                    “{r.top_line}”
+                    “{sentenceCase(r.top_line!)}”
                   </blockquote>
                   <p className="mt-6 flex items-baseline gap-4">
                     <span className="figure text-accent" style={{ fontSize: "clamp(4rem, 9vw, 6rem)" }}>
@@ -229,7 +248,7 @@ export function SongReading({ song }: { song: SongPayload }) {
                 {r.wpm != null && (
                   <Fig label="Words a minute" value={Math.round(r.wpm)} note={p.wpm != null ? phrase(RULERS[4], p.wpm) : undefined} />
                 )}
-                {r.first != null && (
+                {r.first != null && r.first < 30 && (
                   <Fig label="First word" value={mmss(r.first)} note={p.first != null ? phrase(RULERS[5], p.first) : undefined} />
                 )}
                 {r.gap != null && <Fig label="Longest silence" value={`${Math.round(r.gap)} s`} note={r.gap_at != null ? `from ${mmss(r.gap_at)}` : undefined} />}
@@ -325,16 +344,19 @@ function lead(song: SongPayload): Lead | null {
   const far = (key: keyof typeof p) => (p[key] != null ? Math.abs(p[key]! - 50) : -1);
   const note = (row: number, key: keyof typeof p) => (p[key] != null ? phrase(RULERS[row], p[key]!) : undefined);
   const c: Lead[] = [];
-  if (r.top_line && (r.top_line_n ?? 0) >= 3) {
+  // The hook gets its own beat straight after, and a late first word heads the
+  // clock; the lead is for a figure the page doesn't already headline.
+  const hookBeat = !!r.top_line && /\p{L}/u.test(r.top_line) && (r.top_line_n ?? 0) >= 3;
+  if (!hookBeat && r.top_line && /\p{L}/u.test(r.top_line) && (r.top_line_n ?? 0) >= 2) {
     c.push({
       figure: `×${r.top_line_n}`,
       unit: "one line comes back",
       note: note(3, "hook"),
-      line: r.top_line,
+      line: sentenceCase(r.top_line),
       score: Math.max(far("hook"), 12),
     });
   }
-  if (r.first != null) c.push({ figure: mmss(r.first), unit: "before the first word", note: note(5, "first"), score: far("first") });
+  if (r.first != null && r.first < 30) c.push({ figure: mmss(r.first), unit: "before the first word", note: note(5, "first"), score: far("first") });
   if (r.wpm != null) c.push({ figure: String(Math.round(r.wpm)), unit: "words a minute", note: note(4, "wpm"), score: far("wpm") });
   if (r.drops != null && r.drops > 0) {
     c.push({

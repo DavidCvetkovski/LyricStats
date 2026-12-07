@@ -19,3 +19,13 @@ describe("filler", () => {
     expect(vocabulary(rows).map(([w]) => w)).toEqual(["river", "girl"]);
   });
 });
+
+describe("stretched ad-libs", () => {
+  it("sets aside ayy and yeahh but keeps real words ending in a double letter", async () => {
+    const { isFiller } = await import("./filler");
+    expect(isFiller("ayy")).toBe(true);
+    expect(isFiller("yeahh")).toBe(true);
+    expect(isFiller("kill")).toBe(false);
+    expect(isFiller("free")).toBe(false);
+  });
+});

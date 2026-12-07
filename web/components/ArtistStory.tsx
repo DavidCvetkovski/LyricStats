@@ -9,7 +9,9 @@ import { songPath } from "@/lib/slug";
 import { Count, Reveal } from "./EditorialMotion";
 
 // ── Stat registry ────────────────────────────────────────────────────────────
-// Each entry defines a rankable dimension with display + editorial metadata.
+// Each entry is a rankable dimension. The copy has two parts: a plain
+// comparison that is always true, and a flourish that is only added when the
+// artist sits far enough out (see FLOURISH_AT) for it to hold.
 
 type StatDef = {
   key: string;
@@ -18,13 +20,19 @@ type StatDef = {
   format: (v: number) => string;
   unit: string;
   label: string | ((isHigh: boolean) => string); // editorial section name, dynamic based on rank
-  highCopy: (name: string, pct: number) => string;
-  lowCopy: (name: string, pct: number) => string;
-  globalMedian: number; // fallback when no percentile
-  // For the dot-on-line visual: what range to map onto [0, 100]
-  scaleMin: number;
-  scaleMax: number;
+  /** "faster than 95% of artists": the comparison, with the bold word. */
+  high: string;
+  low: string;
+  /** Said after the comparison only for the far ends of the scale. */
+  highFlourish: string;
+  lowFlourish: string;
+  /** The ends of the comparison rule. */
+  lowEnd: string;
+  highEnd: string;
 };
+
+/** How far out an artist must sit (percent of artists on the other side) for the flourish. */
+const FLOURISH_AT = 85;
 
 const STAT_REGISTRY: StatDef[] = [
   {
@@ -34,104 +42,127 @@ const STAT_REGISTRY: StatDef[] = [
     format: (v) => `${Math.round(v)}`,
     unit: "words per minute",
     label: "The Flow",
-    highCopy: (n, p) => `${n} delivers lyrics **faster** than ${p}% of all artists — maintaining a relentless pace.`,
-    lowCopy: (n, p) => `${n} takes their time — **slower** than ${100 - p}% of artists, letting every word land.`,
-    globalMedian: 95,
-    scaleMin: 40,
-    scaleMax: 200,
+    high: "delivers lyrics **faster** than",
+    low: "takes their time, **slower** than",
+    highFlourish: "a relentless pace",
+    lowFlourish: "letting every word land",
+    lowEnd: "slower",
+    highEnd: "faster",
   },
   {
     key: "avg_ttr",
     percentileKey: "avg_ttr",
     getValue: (s) => s.avg_ttr,
-    format: (v) => `${(v * 100).toFixed(1)}%`,
-    unit: "lexical variety",
+    format: (v) => `${(v * 100).toFixed(0)}%`,
+    unit: "of each song’s words are distinct",
     label: "The Vocabulary",
-    highCopy: (n, p) => `${n} commands a vocabulary **richer** than ${p}% of all artists — rarely repeating a word.`,
-    lowCopy: (n, p) => `${n} leans on a tight, **focused** vocabulary — more concentrated than ${100 - p}% of artists.`,
-    globalMedian: 0.41,
-    scaleMin: 0.2,
-    scaleMax: 0.75,
+    high: "uses a **wider** vocabulary than",
+    low: "keeps a **tighter** vocabulary than",
+    highFlourish: "rarely repeating a word",
+    lowFlourish: "the same words, turned over and over",
+    lowEnd: "narrower",
+    highEnd: "wider",
   },
   {
     key: "avg_words_per_song",
     percentileKey: "avg_words_per_song",
     getValue: (s) => s.avg_words_per_song,
     format: (v) => `${Math.round(v)}`,
-    unit: "words per song",
+    unit: "words in the average song",
     label: "The Output",
-    highCopy: (n, p) => `${n} writes **more words** per song than ${p}% of artists — dense, verbose, maximalist.`,
-    lowCopy: (n, p) => `${n} keeps it concise, writing **fewer words** per song than ${100 - p}% of all artists.`,
-    globalMedian: 243,
-    scaleMin: 80,
-    scaleMax: 700,
+    high: "writes **more words** per song than",
+    low: "writes **fewer words** per song than",
+    highFlourish: "dense and maximalist",
+    lowFlourish: "nothing wasted",
+    lowEnd: "fewer",
+    highEnd: "more",
   },
   {
     key: "avg_hook_share",
     percentileKey: "avg_hook_share",
     getValue: (s) => s.avg_hook_share,
     format: (v) => `${(v * 100).toFixed(0)}%`,
-    unit: "hook share",
+    unit: "of each song is the hook",
     label: "The Hook",
-    highCopy: (n, p) => `${n} is **hook-driven** — more of each song is catchy repetition than ${p}% of artists.`,
-    lowCopy: (n, p) => `${n} rarely leans on the hook, leaving **less to repetition** than ${100 - p}% of artists.`,
-    globalMedian: 0.29,
-    scaleMin: 0.05,
-    scaleMax: 0.65,
+    high: "leans on the **hook** more than",
+    low: "leans on the hook **less** than",
+    highFlourish: "built to be sung back",
+    lowFlourish: "the verse does the work",
+    lowEnd: "less hook",
+    highEnd: "more hook",
   },
   {
     key: "avg_rhyme",
     percentileKey: "avg_rhyme",
     getValue: (s) => s.avg_rhyme,
     format: (v) => `${(v * 100).toFixed(0)}%`,
-    unit: "rhyme density",
+    unit: "of lines rhyme",
     label: "The Rhyme",
-    highCopy: (n, p) => `${n} rhymes **harder** than ${p}% of all artists — nearly every line finds its echo.`,
-    lowCopy: (n, p) => `${n} cares **less for rhyme** than ${100 - p}% of artists, choosing words for meaning over sound.`,
-    globalMedian: 0.25,
-    scaleMin: 0.05,
-    scaleMax: 0.55,
+    high: "rhymes **more** than",
+    low: "rhymes **less** than",
+    highFlourish: "line after line finds its echo",
+    lowFlourish: "words chosen for meaning over sound",
+    lowEnd: "less rhyme",
+    highEnd: "more rhyme",
   },
   {
     key: "avg_repetition_ratio",
     percentileKey: "avg_repetition_ratio",
     getValue: (s) => s.avg_repetition_ratio,
     format: (v) => `${(v * 100).toFixed(0)}%`,
-    unit: "line repetition",
+    unit: "of lines repeat an earlier one",
     label: "The Echo",
-    highCopy: (n, p) => `${n} **repeats** their lines more than ${p}% of all artists — building mantras, not verses.`,
-    lowCopy: (n, p) => `${n} rarely says the same thing twice — **less repetitive** than ${100 - p}% of artists.`,
-    globalMedian: 0.31,
-    scaleMin: 0.10,
-    scaleMax: 0.70,
+    high: "**repeats** lines more than",
+    low: "repeats lines **less** than",
+    highFlourish: "mantras, not verses",
+    lowFlourish: "rarely saying the same thing twice",
+    lowEnd: "less repeated",
+    highEnd: "more repeated",
   },
   {
     key: "question_share",
     percentileKey: "question_share",
     getValue: (s) => s.question_share,
     format: (v) => `${(v * 100).toFixed(1)}%`,
-    unit: "questions asked",
+    unit: "of lines are questions",
     label: (isHigh) => isHigh ? "The Interrogator" : "The Conviction",
-    highCopy: (n, p) => `${n} asks questions in ${p}% **more** of their lines than the median artist.`,
-    lowCopy: (n, p) => `${n} rarely asks questions — ${100 - p}% **fewer** than the average lyricist.`,
-    globalMedian: 0.035,
-    scaleMin: 0,
-    scaleMax: 0.12,
+    high: "asks **more questions** than",
+    low: "asks **fewer questions** than",
+    highFlourish: "always asking",
+    lowFlourish: "statements, not questions",
+    lowEnd: "fewer",
+    highEnd: "more",
   },
   {
     key: "avg_word_length",
     percentileKey: "avg_word_length",
     getValue: (s) => s.avg_word_length,
     format: (v) => v.toFixed(1),
-    unit: "letters per word",
+    unit: "letters in the average word",
     label: "The Weight",
-    highCopy: (n, p) => `${n} uses heavier, **longer words** than ${p}% of all artists — polysyllabic and deliberate.`,
-    lowCopy: (n, p) => `${n} favours short, **punchy** words — more compact than ${100 - p}% of artists.`,
-    globalMedian: 4.2,
-    scaleMin: 3.0,
-    scaleMax: 6.0,
+    high: "uses **longer words** than",
+    low: "uses **shorter words** than",
+    highFlourish: "polysyllabic and deliberate",
+    lowFlourish: "short and punchy",
+    lowEnd: "shorter",
+    highEnd: "longer",
   },
 ];
+
+/** The share of artists on the far side of this one: 95 for "faster than 95%". */
+function beats(stat: RankedStat): number {
+  return Math.round(stat.isHigh ? stat.percentile : 100 - stat.percentile);
+}
+
+/** "Kendrick Lamar delivers lyrics **faster** than 95% of artists — a relentless pace." */
+export function statSentence(stat: RankedStat, subject?: string): string {
+  const pct = beats(stat);
+  const verb = stat.isHigh ? stat.def.high : stat.def.low;
+  const flourish = stat.isHigh ? stat.def.highFlourish : stat.def.lowFlourish;
+  const base = `${verb} ${pct}% of artists`;
+  const text = subject ? `${subject} ${base}` : base.replace(/^./, (c) => c.toUpperCase());
+  return pct >= FLOURISH_AT ? `${text} — ${flourish}.` : `${text}.`;
+}
 
 // ── Interestingness scoring ──────────────────────────────────────────────────
 
@@ -256,39 +287,6 @@ export function SignatureBox({
   );
 }
 
-// ── Counting number hook ─────────────────────────────────────────────────────
-
-function useCountUp(target: number, active: boolean, duration = 1200, delay = 0): number {
-  const [current, setCurrent] = useState(0);
-  const rafRef = useRef<number>(0);
-
-  useEffect(() => {
-    if (!active) {
-      setCurrent(0);
-      return;
-    }
-    const start = performance.now() + delay;
-    const animate = (now: number) => {
-      if (now < start) {
-        rafRef.current = requestAnimationFrame(animate);
-        return;
-      }
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      // Ease-out cubic
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setCurrent(Math.round(target * eased));
-      if (progress < 1) {
-        rafRef.current = requestAnimationFrame(animate);
-      }
-    };
-    rafRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [target, active, duration, delay]);
-
-  return current;
-}
-
 // ── Intersection observer (fires once) ───────────────────────────────────────
 
 function useScrollReveal(threshold = 0.3) {
@@ -309,13 +307,50 @@ function useScrollReveal(threshold = 0.3) {
   return { ref, revealed };
 }
 
-// ── Roman numerals ───────────────────────────────────────────────────────────
-
 const ROMAN = ["I", "II", "III", "IV", "V"];
 
-// ── Animation A: The Typewriter ──────────────────────────────────────────────
-
 type Align = "left" | "right";
+
+function ordinal(n: number): string {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
+}
+
+/**
+ * Where the artist sits among all artists: a rule from the low end to the
+ * high end, the median marked and named, the artist marked with their rank.
+ */
+function Ruler({ stat, revealed }: { stat: RankedStat; revealed: boolean }) {
+  const at = Math.max(2, Math.min(98, stat.percentile));
+  const rank = Math.max(1, Math.min(99, Math.round(stat.percentile)));
+  return (
+    <figure className="mt-8 mb-2 w-full" aria-label={`${ordinal(rank)} percentile among all artists; the median artist sits at the 50th`}>
+      <div className="relative h-10" aria-hidden>
+        <span
+          className="absolute -top-1 smallcaps text-[0.6rem] text-accent whitespace-nowrap -translate-x-1/2 transition-all duration-1000 ease-out"
+          style={{ left: revealed ? `${at}%` : "50%", opacity: revealed ? 1 : 0 }}
+        >
+          {ordinal(rank)}
+        </span>
+        <div
+          className="absolute left-0 top-6 h-px bg-rule-strong transition-all duration-700 ease-out"
+          style={{ width: revealed ? "100%" : "0%" }}
+        />
+        <div className="absolute top-[1.3rem] w-px h-3 bg-ink-mute" style={{ left: "50%" }} />
+        <div
+          className="absolute top-[1.05rem] h-4 w-4 -ml-2 rounded-full border-[3px] border-paper bg-accent transition-all duration-1000 ease-out"
+          style={{ left: revealed ? `${at}%` : "50%", opacity: revealed ? 1 : 0 }}
+        />
+      </div>
+      <figcaption className="grid grid-cols-3 text-[0.62rem] uppercase tracking-[0.14em] text-ink-mute" aria-hidden>
+        <span className="text-left">← {stat.def.lowEnd}</span>
+        <span className="text-center">median artist</span>
+        <span className="text-right">{stat.def.highEnd} →</span>
+      </figcaption>
+    </figure>
+  );
+}
 
 type CardProps = {
   stat: RankedStat;
@@ -327,341 +362,67 @@ type CardProps = {
   aside?: ReactNode;
 };
 
-function TypewriterCard({ stat, index, isHero, artistName, align = "left", aside }: CardProps) {
+/**
+ * One figure: the artist's own value large, what it measures beneath it, the
+ * rule showing where that sits among all artists, and the comparison in words.
+ */
+function StatCard({ stat, index, isHero, artistName, align = "left", aside }: CardProps) {
   const { ref, revealed } = useScrollReveal(0.25);
-  // The hero number is the percentile (always impressive side)
-  const displayPct = stat.isHigh
-    ? Math.round(stat.percentile)
-    : Math.round(100 - stat.percentile);
-  const counted = useCountUp(displayPct, revealed, 1400, isHero ? 500 : 200);
+  const fontSize = ["clamp(4rem, 15vw, 8rem)", "clamp(3rem, 12vw, 6rem)", "clamp(2.75rem, 10vw, 5rem)"][index] ?? "clamp(2.75rem, 10vw, 5rem)";
+  const label = typeof stat.def.label === "function" ? stat.def.label(stat.isHigh) : stat.def.label;
+  const fade = (delay: number) => ({
+    opacity: revealed ? 1 : 0,
+    transform: revealed ? "translateY(0)" : "translateY(10px)",
+    transitionDelay: `${delay}ms`,
+  });
 
-  // The actual stat value shown smaller
-  const formatted = stat.def.format(stat.value);
-
-  // Dot positions on the comparison line
-  const medianPct = 50;
-  const artistPct = Math.max(3, Math.min(97, stat.percentile));
-
-  const contextCopy = stat.isHigh
-    ? stat.def.highCopy("They", Math.round(stat.percentile))
-    : stat.def.lowCopy("They", Math.round(stat.percentile));
-  const contextClean = contextCopy
-    .replace("They", "")
-    .replace(/^\s*/, "")
-    .replace(/^./, (c) => c.toUpperCase());
-
-  // Build the hero headline copy
-  const heroCopy = artistName
-    ? (stat.isHigh
-        ? stat.def.highCopy(titleCase(artistName), Math.round(stat.percentile))
-        : stat.def.lowCopy(titleCase(artistName), Math.round(stat.percentile)))
-    : "";
-
-  const twPadding = ["py-12 sm:py-16", "py-14 sm:py-18", "py-10 sm:py-14"];
-  const twFontSize = ["clamp(4rem, 15vw, 8rem)", "clamp(3rem, 12vw, 6rem)", "clamp(2.25rem, 9vw, 4.5rem)"];
-
-  const cardContent = (
-    <>
-      {/* Hero headline — only on first card */}
-      {isHero && (
+  const body = (
+    <div className={align === "right" ? "md:text-right" : "text-left"}>
+      {isHero && artistName && (
         <h3
-          className="font-serif italic text-2xl sm:text-3xl lg:text-4xl text-ink leading-relaxed max-w-4xl mb-12 sm:mb-16 transition-all duration-1200 ease-out"
-          style={{
-            opacity: revealed ? 1 : 0,
-            transform: revealed ? "translateY(0)" : "translateY(16px)",
-          }}
+          className="font-serif italic text-2xl sm:text-3xl lg:text-4xl text-ink leading-relaxed max-w-4xl mb-12 sm:mb-16 transition-all duration-1000 ease-out"
+          style={fade(0)}
         >
-          &ldquo;<HighlightedText text={heroCopy} isHero={true} />&rdquo;
+          <HighlightedText text={statSentence(stat, titleCase(artistName))} isHero />
         </h3>
       )}
-
-      {/* Label */}
-      <div
-        className="smallcaps text-ink-mute mb-5 transition-all duration-700"
-        style={{
-          opacity: revealed ? 1 : 0,
-          transform: revealed ? "translateY(0)" : "translateY(8px)",
-          transitionDelay: isHero ? "400ms" : "0ms",
-        }}
-      >
-        {ROMAN[index]}. {typeof stat.def.label === 'function' ? stat.def.label(stat.isHigh) : stat.def.label}
+      <p className="smallcaps text-ink-mute mb-4 transition-all duration-700" style={fade(isHero ? 300 : 0)}>
+        {ROMAN[index]}. {label}
+      </p>
+      <div className="figure text-ink transition-all duration-1000 ease-out" style={{ fontSize, lineHeight: 1, ...fade(isHero ? 400 : 150) }}>
+        {stat.def.format(stat.value)}
       </div>
-
-      {/* Big number — the percentile */}
-      <div className="overflow-hidden">
-        <div
-          className="figure text-ink transition-all duration-1000 ease-out"
-          style={{
-            fontSize: twFontSize[index] || twFontSize[2],
-            lineHeight: 1,
-            opacity: revealed ? 1 : 0,
-            transform: revealed ? "translateY(0)" : "translateY(24px)",
-            transitionDelay: isHero ? "500ms" : "200ms",
-          }}
-        >
-          {revealed ? counted : 0}%
-        </div>
+      <p className="font-serif italic text-lg sm:text-xl text-ink-soft mt-2 transition-all duration-700" style={fade(isHero ? 500 : 250)}>
+        {stat.def.unit}
+      </p>
+      <div className={`max-w-md ${align === "right" ? "md:ml-auto" : ""}`}>
+        <Ruler stat={stat} revealed={revealed} />
       </div>
-
-      {/* Actual stat value — smaller */}
-      <div
-        className="font-serif text-lg sm:text-xl text-ink-soft mt-2 transition-all duration-700"
-        style={{
-          opacity: revealed ? 1 : 0,
-          transform: revealed ? "translateY(0)" : "translateY(8px)",
-          transitionDelay: isHero ? "700ms" : "400ms",
-        }}
-      >
-        {formatted} {stat.def.unit}
-      </div>
-
-      {/* Comparison line */}
-      <div className={`relative w-full h-10 mt-8 mb-4 flex items-center ${align === "right" ? "ml-auto" : ""}`}>
-        {/* The Line */}
-        <div
-          className="absolute left-0 h-[1px] bg-rule-strong transition-all duration-700 ease-out"
-          style={{ width: revealed ? "100%" : "0%", transitionDelay: isHero ? "700ms" : "400ms" }}
-        />
-        {/* Median Ball (Solid) */}
-        <div
-          className="absolute rounded-full bg-ink-mute transition-all duration-500"
-          style={{
-            left: `calc(${medianPct}% - 3px)`,
-            width: "6px",
-            height: "6px",
-            opacity: revealed ? 1 : 0,
-            transform: revealed ? "scale(1)" : "scale(0)",
-            transitionDelay: isHero ? "1000ms" : "700ms",
-            zIndex: 1,
-          }}
-        />
-        {/* Artist Ball (Solid with cut) */}
-        <div
-          className="absolute rounded-full border-[3px] border-paper bg-accent transition-all duration-1000 ease-out"
-          style={{
-            left: revealed ? `calc(${artistPct}% - 8px)` : `calc(${medianPct}% - 8px)`,
-            width: "16px",
-            height: "16px",
-            opacity: revealed ? 1 : 0,
-            zIndex: 10,
-            transitionDelay: isHero ? "900ms" : "600ms",
-          }}
-        />
-      </div>
-
-      {/* Context text — only on non-hero cards (hero has the headline instead) */}
       {!isHero && (
-        <p
-          className="font-serif italic text-base sm:text-lg text-ink-soft mt-6 max-w-xl transition-all duration-700 delay-1000"
-          style={{
-            opacity: revealed ? 1 : 0,
-            transform: revealed ? "translateY(0)" : "translateY(8px)",
-          }}
-        >
-          <HighlightedText text={contextClean} />
+        <p className={`font-serif text-base sm:text-lg text-ink-soft mt-5 max-w-xl transition-all duration-700 ${align === "right" ? "md:ml-auto" : ""}`} style={fade(600)}>
+          <HighlightedText text={statSentence(stat)} />
         </p>
-      )}
-    </>
-  );
-
-  return (
-    <div ref={ref} className={`max-w-4xl mx-auto ${twPadding[index] || twPadding[2]}`}>
-      {isHero && aside ? (
-        <div className="grid md:grid-cols-[1fr_280px] gap-8 md:gap-12 items-center">
-          <div className={align === "right" ? "text-right" : "text-left"}>
-            {cardContent}
-          </div>
-          <div
-            className="flex justify-center md:justify-end transition-all duration-1000 ease-out"
-            style={{
-              opacity: revealed ? 1 : 0,
-              transform: revealed ? "translateY(0) scale(1)" : "translateY(16px) scale(0.95)",
-              transitionDelay: isHero ? "600ms" : "0ms",
-            }}
-          >
-            {aside}
-          </div>
-        </div>
-      ) : (
-        <div className={align === "right" ? "text-right" : "text-left"}>
-          {cardContent}
-        </div>
       )}
     </div>
   );
-}
-
-// ── Animation C: The Ink Bleed ───────────────────────────────────────────────
-
-function InkBleedCard({ stat, index, isHero, artistName, align = "left", aside }: CardProps) {
-  const { ref, revealed } = useScrollReveal(0.15);
-  // Hero number is the percentile (impressive side)
-  const displayPct = stat.isHigh
-    ? Math.round(stat.percentile)
-    : Math.round(100 - stat.percentile);
-  const formatted = stat.def.format(stat.value);
-
-  const medianPct = 50;
-  const artistPct = Math.max(3, Math.min(97, stat.percentile));
-
-  const contextCopy = stat.isHigh
-    ? stat.def.highCopy("They", Math.round(stat.percentile))
-    : stat.def.lowCopy("They", Math.round(stat.percentile));
-  const contextClean = contextCopy
-    .replace("They", "")
-    .replace(/^\s*/, "")
-    .replace(/^./, (c) => c.toUpperCase());
-
-  const heroCopy = artistName
-    ? (stat.isHigh
-        ? stat.def.highCopy(titleCase(artistName), Math.round(stat.percentile))
-        : stat.def.lowCopy(titleCase(artistName), Math.round(stat.percentile)))
-    : "";
-
-  const ibPadding = ["py-12 sm:py-20", "py-16 sm:py-22", "py-12 sm:py-16"];
-  const ibFontSize = ["clamp(8rem, 30vw, 16rem)", "clamp(5.5rem, 22vw, 12rem)", "clamp(4rem, 16vw, 9rem)"];
-
-  const cardContent = (
-    <>
-      {/* Hero headline — only on first card */}
-      {isHero && (
-        <h3
-          className="font-serif italic text-2xl sm:text-3xl lg:text-4xl text-ink leading-relaxed max-w-4xl mb-12 sm:mb-16 transition-all duration-1200 ease-out"
-          style={{
-            opacity: revealed ? 1 : 0,
-            transform: revealed ? "translateY(0)" : "translateY(16px)",
-          }}
-        >
-          &ldquo;{heroCopy}&rdquo;
-        </h3>
-      )}
-
-      {/* Ghost watermark — the percentile */}
-      <div
-        className="transition-all ease-out select-none"
-        style={{
-          transitionDuration: "1800ms",
-          fontSize: ibFontSize[index] || ibFontSize[2],
-          lineHeight: 0.85,
-          fontFamily: "var(--font-serif), Georgia, serif",
-          fontFeatureSettings: '"tnum", "lnum"',
-          letterSpacing: "-0.03em",
-          color: "var(--ink)",
-          opacity: revealed ? 1 : 0.06,
-          transform: revealed ? "scale(1)" : "scale(1.15)",
-          transformOrigin: "left center",
-          transitionDelay: isHero ? "400ms" : "0ms",
-        }}
-      >
-        {displayPct}%
-      </div>
-
-      {/* Label */}
-      <div
-        className="smallcaps text-ink-mute mt-4 transition-all duration-1000"
-        style={{
-          opacity: revealed ? 1 : 0,
-          transform: revealed ? "translateY(0)" : "translateY(12px)",
-          transitionDelay: isHero ? "700ms" : "300ms",
-        }}
-      >
-        {ROMAN[index]}. {typeof stat.def.label === 'function' ? stat.def.label(stat.isHigh) : stat.def.label}
-      </div>
-
-      {/* Actual stat value — smaller */}
-      <div
-        className="font-serif text-xl sm:text-2xl text-ink-soft mt-1 transition-all duration-1000"
-        style={{
-          opacity: revealed ? 1 : 0,
-          transform: revealed ? "translateY(0)" : "translateY(12px)",
-          transitionDelay: isHero ? "900ms" : "500ms",
-        }}
-      >
-        {formatted} {stat.def.unit}
-      </div>
-
-      {/* Comparison line */}
-      <div className={`relative w-full max-w-md h-6 mt-8 flex items-center ${align === "right" ? "ml-auto" : ""}`}>
-        {/* The Line */}
-        <div
-          className="absolute left-0 h-[1px] bg-rule-strong transition-all duration-1000 ease-out"
-          style={{ width: revealed ? "100%" : "0%", transitionDelay: isHero ? "900ms" : "500ms" }}
-        />
-        {/* Median Ball (Solid) */}
-        <div
-          className="absolute rounded-full bg-ink-mute transition-all duration-700"
-          style={{
-            left: `calc(${medianPct}% - 2px)`,
-            width: "4px",
-            height: "4px",
-            opacity: revealed ? 1 : 0,
-            transform: revealed ? "scale(1)" : "scale(0)",
-            transitionDelay: isHero ? "1200ms" : "800ms",
-            zIndex: 1,
-          }}
-        />
-        {/* Artist Ball (Solid with cut) */}
-        <div
-          className="absolute rounded-full bg-accent border-[3px] border-paper transition-all duration-1000 ease-out"
-          style={{
-            left: revealed ? `calc(${artistPct}% - 7px)` : `calc(${medianPct}% - 7px)`,
-            width: "14px",
-            height: "14px",
-            opacity: revealed ? 1 : 0,
-            zIndex: 10,
-            transitionDelay: isHero ? "1200ms" : "800ms",
-          }}
-        />
-      </div>
-
-      {/* Context — only on non-hero cards */}
-      {!isHero && (
-        <p
-          className="font-serif italic text-base sm:text-lg text-ink-soft mt-5 max-w-lg transition-all duration-1000 delay-1200"
-          style={{
-            opacity: revealed ? 1 : 0,
-            transform: revealed ? "translateY(0)" : "translateY(10px)",
-          }}
-        >
-          {contextClean}
-        </p>
-      )}
-    </>
-  );
 
   return (
-    <div
-      ref={ref}
-      className={`relative max-w-4xl mx-auto overflow-hidden ${ibPadding[index] || ibPadding[2]}`}
-    >
+    <div ref={ref} className={`max-w-4xl mx-auto ${["py-12 sm:py-16", "py-12 sm:py-16", "py-10 sm:py-14"][index] ?? "py-10 sm:py-14"}`}>
       {isHero && aside ? (
         <div className="grid md:grid-cols-[1fr_280px] gap-8 md:gap-12 items-center">
-          <div className={align === "right" ? "text-right" : "text-left"}>
-            {cardContent}
-          </div>
-          <div
-            className="flex justify-center md:justify-end transition-all duration-1000 ease-out"
-            style={{
-              opacity: revealed ? 1 : 0,
-              transform: revealed ? "translateY(0) scale(1)" : "translateY(16px) scale(0.95)",
-              transitionDelay: isHero ? "600ms" : "0ms",
-            }}
-          >
+          {body}
+          <div className="flex justify-center md:justify-end transition-all duration-1000 ease-out" style={fade(600)}>
             {aside}
           </div>
         </div>
       ) : (
-        <div className={align === "right" ? "text-right" : "text-left"}>
-          {cardContent}
-        </div>
+        body
       )}
     </div>
   );
 }
 
 // ── Main component ───────────────────────────────────────────────────────────
-
-type AnimMode = "typewriter" | "inkbleed";
 
 type Props = {
   artistName: string;
@@ -671,7 +432,6 @@ type Props = {
 };
 
 export function ArtistStory({ artistName, stats, signature = null }: Props) {
-  const [mode, setMode] = useState<AnimMode>("typewriter");
   const top3 = rankStats(stats);
   const ALIGNS: Align[] = ["left", "right", "left"];
   const aside = (
@@ -687,52 +447,19 @@ export function ArtistStory({ artistName, stats, signature = null }: Props) {
   // figures without the "than X% of artists" claims.
   if (top3.length < 3) return <PlainStory artistName={artistName} stats={stats} aside={aside} />;
 
-  const Card = mode === "typewriter" ? TypewriterCard : InkBleedCard;
-
   return (
-    <div className="mt-16 mb-20">
-      {/* Mode toggle — hidden for now, sticking with Typewriter */}
-      {/*
-      <div className="flex justify-center gap-2 mb-8">
-        <button
-          type="button"
-          onClick={() => setMode("typewriter")}
-          className={`text-[0.65rem] uppercase tracking-[0.18em] px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
-            mode === "typewriter"
-              ? "border-accent text-accent bg-accent/5"
-              : "border-rule-strong text-ink-mute hover:text-ink"
-          }`}
-        >
-          A · Typewriter
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode("inkbleed")}
-          className={`text-[0.65rem] uppercase tracking-[0.18em] px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
-            mode === "inkbleed"
-              ? "border-accent text-accent bg-accent/5"
-              : "border-rule-strong text-ink-mute hover:text-ink"
-          }`}
-        >
-          C · Ink Bleed
-        </button>
-      </div>
-      */}
-
-      {/* Top 3 stat cards — first one is the hero with headline baked in */}
-      <div className="divide-y divide-rule">
-        {top3.map((stat, i) => (
-          <Card
-            key={`${mode}-${stat.def.key}`}
-            stat={stat}
-            index={i}
-            isHero={i === 0}
-            artistName={i === 0 ? artistName : undefined}
-            align={ALIGNS[i]}
-            aside={aside}
-          />
-        ))}
-      </div>
+    <div className="mt-16 mb-20 divide-y divide-rule">
+      {top3.map((stat, i) => (
+        <StatCard
+          key={stat.def.key}
+          stat={stat}
+          index={i}
+          isHero={i === 0}
+          artistName={i === 0 ? artistName : undefined}
+          align={ALIGNS[i]}
+          aside={aside}
+        />
+      ))}
     </div>
   );
 }

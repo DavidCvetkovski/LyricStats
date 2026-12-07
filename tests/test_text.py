@@ -39,3 +39,11 @@ def test_clean_strips_genius_preamble():
     secs = parse_sections(lyrics)
     assert secs[0].name == "Verse 1"
     assert "foo" in secs[0].lines
+
+
+def test_tokens_keep_combining_vowel_signs_in_indic_words():
+    from lyricstats.text import TOKEN_RE
+
+    assert TOKEN_RE.findall("तेरा अपना दिल") == ["तेरा", "अपना", "दिल"]
+    assert TOKEN_RE.findall("আমি তোমার") == ["আমি", "তোমার"]
+    assert TOKEN_RE.findall("don't šta ćeš") == ["don't", "šta", "ćeš"]

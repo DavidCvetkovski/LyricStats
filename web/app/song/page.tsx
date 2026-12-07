@@ -29,6 +29,7 @@ function SongSearch() {
   const params = useSearchParams();
   const [artist, setArtist] = useState("");
   const [title, setTitle] = useState("");
+  const [recent, setRecent] = useState<{ artist: string; title: string } | null>(null);
   const [titles, setTitles] = useState<string[]>([]);
   const titlesFor = useRef("");
   // The catalogue's own name for what was typed ("Mumford & Sons" is filed as
@@ -44,11 +45,9 @@ function SongSearch() {
       router.replace(songPath(a, t));
       return;
     }
-    const last = loadLastSong();
-    if (last) {
-      setArtist(last.artist);
-      setTitle(last.title);
-    }
+    // Offered as a link below the form rather than typed into the fields,
+    // which made them look filled in (and typing appended to the old name).
+    setRecent(loadLastSong());
   }, [params, router]);
 
   // The title field offers the artist's catalogue once we know the artist.
@@ -104,7 +103,7 @@ function SongSearch() {
             value={artist}
             onChange={setArtist}
             onPick={loadTitles}
-            placeholder="Michael Jackson"
+            placeholder="Any artist"
             autoFocus
           />
         </label>
@@ -115,7 +114,7 @@ function SongSearch() {
             onChange={setTitle}
             onPick={(t) => go("", t)}
             titles={titles}
-            placeholder="Thriller"
+            placeholder="One of their songs"
             onFocus={() => loadTitles(artist)}
           />
         </label>
@@ -131,6 +130,15 @@ function SongSearch() {
           >
             Just the words
           </button>
+          {recent && !artist && !title && (
+            <Link
+              href={songPath(recent.artist, recent.title)}
+              prefetch={false}
+              className="text-sm text-ink-mute hover:text-accent"
+            >
+              Last time: <span className="font-serif italic text-base text-ink underline decoration-rule-strong underline-offset-4">{recent.title}</span>
+            </Link>
+          )}
         </div>
       </form>
 

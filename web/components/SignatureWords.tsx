@@ -57,8 +57,8 @@ export function SignatureWords({ signature, by }: { signature: Signature; by: st
         ))}
       </ol>
       <p className="mt-3 text-[0.78rem] italic text-ink-mute">
-        Words {by} keeps returning to that most {language ? `${language}-singing` : "other"} artists do not.
-        Each is counted once per song.
+        Words {by} keeps returning to that most {language ? `${language}-singing` : "other"} artists do not,
+        most distinctive first. The figure counts songs, not uses.
       </p>
     </section>
   );
