@@ -4,23 +4,37 @@ import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
 
 /**
- * Share a reading. Every control is a plain link or a local action, so it
- * works in in-app browsers that block pop-ups, clipboard prompts and
- * downloads: links open normally, copying falls back to a selectable field,
- * and the card opens in a preview the reader can save from.
+ * Share a reading: one quiet "Share" control that opens a small menu. Every
+ * item is a plain link or a local action, so it works in in-app browsers that
+ * block pop-ups, clipboard prompts and downloads: links open normally, copying
+ * falls back to a selectable field, and the card opens in a preview the reader
+ * can save from. `withCard` adds a "Get the card" button beside it, for pages
+ * where the card is the point (Wrapped).
  */
-export function ShareBar({ path, text, cardPath, what, className = "" }: {
+export function ShareBar({ path, text, cardPath, what, className = "", withCard = false, align = "center" }: {
   path: string; text: string; cardPath: string; what: string; className?: string;
+  withCard?: boolean; align?: "center" | "start";
 }) {
   const [origin, setOrigin] = useState("https://lyricstats.dev");
   const [copied, setCopied] = useState<"" | "done" | "manual">("");
   const [canShare, setCanShare] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const wrap = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     setOrigin(window.location.origin);
     setCanShare(typeof navigator.share === "function");
   }, []);
+
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: Event) => { if (!wrap.current?.contains(e.target as Node)) setMenu(false); };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [menu]);
 
   // Shared links carry utm_source=share, so analytics can tell how many
   // visits each share brings back (the number that decides whether ads pay).
@@ -41,11 +55,13 @@ export function ShareBar({ path, text, cardPath, what, className = "" }: {
       if (legacyCopy(link)) setCopied("done");
       else setCopied("manual");
     }
+    setMenu(false);
     setTimeout(() => setCopied((c) => (c === "done" ? "" : c)), 2200);
   }
 
   async function nativeShare() {
     track("share", { via: "native", what });
+    setMenu(false);
     try {
       await navigator.share({ title: "LyricStats", text, url: url("native") });
     } catch {
@@ -53,33 +69,52 @@ export function ShareBar({ path, text, cardPath, what, className = "" }: {
     }
   }
 
-  const btn =
-    "inline-flex items-center gap-1.5 px-3.5 py-2 text-[0.68rem] uppercase tracking-[0.14em] border border-rule-strong " +
-    "text-ink bg-paper hover:border-accent hover:text-accent transition-colors cursor-pointer";
+  function openCard() {
+    setMenu(false);
+    setCardOpen(true);
+    track("share", { via: "card_open", what });
+  }
+
+  const item = "block w-full text-left px-4 py-2 text-sm text-ink hover:bg-paper-deep hover:text-accent transition-colors cursor-pointer";
 
   return (
-    <div className={`flex flex-col items-center gap-3 ${className}`}>
-      <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Share">
-        {canShare && <button type="button" className={btn} onClick={nativeShare}>Share…</button>}
-        <button type="button" className={btn} onClick={copy} aria-live="polite">
-          {copied === "done" ? "✓ Link copied" : "Copy link"}
-        </button>
-        <a className={btn} target="_blank" rel="noopener noreferrer"
-          href={`https://x.com/intent/post?${new URLSearchParams({ text, url: url("x") })}`}
-          onClick={() => track("share", { via: "x", what })}>Post on X</a>
-        <a className={btn} target="_blank" rel="noopener noreferrer"
-          href={`https://wa.me/?${new URLSearchParams({ text: `${text} ${url("whatsapp")}` })}`}
-          onClick={() => track("share", { via: "whatsapp", what })}>WhatsApp</a>
-        <button type="button" className={`${btn} border-ink`} onClick={() => { setCardOpen(true); track("share", { via: "card_open", what }); }}>
-          ▣ Get the card
-        </button>
-      </div>
+    <span className={`inline-flex flex-col ${align === "start" ? "items-start" : "items-center"} ${className}`}>
+      <span className="inline-flex items-center gap-5">
+        {withCard && <button type="button" className="pill" onClick={openCard}>Get the card</button>}
+        <span ref={wrap} className="relative inline-block">
+          <button type="button" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}
+            className="share-toggle" aria-live="polite">
+            {copied === "done" ? "Link copied" : "Share"}
+            <svg aria-hidden width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3">
+              <path d="M6 8V1.5M3.25 4.25 6 1.5l2.75 2.75M2 6.5V10.5h8V6.5" />
+            </svg>
+          </button>
+          {menu && (
+            <span role="menu" className={`absolute z-50 mt-2 w-52 border border-rule-strong bg-paper py-1.5 shadow-[0_18px_40px_-24px_rgba(26,22,20,0.55)] normal-case tracking-normal ${align === "start" ? "left-0" : "left-1/2 -translate-x-1/2"}`}>
+              {canShare && <button type="button" role="menuitem" className={item} onClick={nativeShare}>Share to an app…</button>}
+              <button type="button" role="menuitem" className={item} onClick={copy}>Copy link</button>
+              <a role="menuitem" className={item} target="_blank" rel="noopener noreferrer"
+                href={`https://x.com/intent/post?${new URLSearchParams({ text, url: url("x") })}`}
+                onClick={() => { track("share", { via: "x", what }); setMenu(false); }}>Post on X</a>
+              <a role="menuitem" className={item} target="_blank" rel="noopener noreferrer"
+                href={`https://wa.me/?${new URLSearchParams({ text: `${text} ${url("whatsapp")}` })}`}
+                onClick={() => { track("share", { via: "whatsapp", what }); setMenu(false); }}>Send on WhatsApp</a>
+              {!withCard && (
+                <>
+                  <span className="my-1.5 block border-t border-rule" aria-hidden />
+                  <button type="button" role="menuitem" className={item} onClick={openCard}>Get the card <span className="text-ink-mute">· image</span></button>
+                </>
+              )}
+            </span>
+          )}
+        </span>
+      </span>
       {copied === "manual" && (
         <input readOnly value={url("copy")} onFocus={(e) => e.currentTarget.select()} autoFocus
-          aria-label="Link to copy" className="field w-full max-w-md text-center text-sm" />
+          aria-label="Link to copy" className="field mt-3 w-full max-w-md text-center text-sm" />
       )}
       {cardOpen && <CardDialog cardPath={cardPath} what={what} onClose={() => setCardOpen(false)} />}
-    </div>
+    </span>
   );
 }
 

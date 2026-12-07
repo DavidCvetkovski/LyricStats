@@ -502,9 +502,8 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
           {s.song_count} songs · {s.total_words.toLocaleString()} words ·{" "}
           {s.total_unique_words.toLocaleString()} distinct
         </p>
-        <MusicLinks artist={data.name} />
         <ShareBar
-          className="mt-4"
+          className="mt-5"
           what="artist"
           path={artistPath(data.name)}
           text={`${titleCase(data.name)}'s lyrics in numbers on LyricStats`}
@@ -716,6 +715,7 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
         )}
       </section>
       )}
+      <MusicLinks artist={data.name} className="mt-12 text-center text-lg" />
       <AdSlot slot="artist-foot" />
       <SupportBox />
     </article>

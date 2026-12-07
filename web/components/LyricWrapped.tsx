@@ -304,7 +304,7 @@ function Result({ summary, built, ref }: { summary: WrappedSummary; built: strin
               Get the card to save it at story or post size, or send the link: it opens on this page with your five
               already read.
             </p>
-            <ShareBar className="mt-6 !items-start" what="wrapped" path={wrappedPath(built)} text={shareText}
+            <ShareBar className="mt-6" withCard align="start" what="wrapped" path={wrappedPath(built)} text={shareText}
               cardPath={`/card/wrapped?${cardQuery}`} />
             <p className="mt-6 text-xs text-ink-mute">
               Figures read each artist's catalogue on LyricStats. <Link href="/methodology" className="reading-link">How we count</Link>.

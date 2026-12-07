@@ -254,6 +254,34 @@ input[type="number"].field::-webkit-inner-spin-button {
   color: var(--accent);
 }
 
+/* The one share control: small caps, like the rest of the furniture. */
+.share-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 150ms;
+}
+.share-toggle:hover,
+.share-toggle[aria-expanded="true"] {
+  color: var(--accent);
+}
+
+/* The reading's section index: a thin rule of contents under the header. */
+.reading-index {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule);
+}
+
 /* ── The song page ────────────────────────────────────────────────────── */
 
 /* The song as a row of lines, first to last; the returning line in oxblood. */

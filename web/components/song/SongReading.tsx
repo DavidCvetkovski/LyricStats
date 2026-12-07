@@ -117,10 +117,19 @@ export function SongReading({ song: given }: { song: SongPayload }) {
           {song.year ? <span className="text-ink-mute"> ({song.year})</span> : null}
         </p>
         {r && (
-          <p className="smallcaps mt-6">
-            {r.wc.toLocaleString()} words · {r.uniq.toLocaleString()} distinct
-            {r.line_count ? ` · ${r.line_count} lines` : ""}
-            {r.duration ? ` · ${mmss(r.duration)}` : ""}
+          <p className="smallcaps mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+            <span>
+              {r.wc.toLocaleString()} words · {r.uniq.toLocaleString()} distinct
+              {r.line_count ? ` · ${r.line_count} lines` : ""}
+              {r.duration ? ` · ${mmss(r.duration)}` : ""}
+            </span>
+            <span aria-hidden className="text-rule-strong">·</span>
+            <ShareBar
+              what="song"
+              path={songPath(song.artist, song.title)}
+              text={`${song.title} by ${artistName(song.artist)}, read line by line on LyricStats`}
+              cardPath={`/card/song?${new URLSearchParams({ artist: song.artist, title: song.title })}`}
+            />
           </p>
         )}
         {deck && (
@@ -128,31 +137,23 @@ export function SongReading({ song: given }: { song: SongPayload }) {
             {deck}
           </p>
         )}
-        {(full || beats.length > 1) && (
-          <nav aria-label="In this reading" className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2">
-            {full && (
-              <a href="#text" className="smallcaps text-ink hover:text-accent transition-colors">
-                The text
-              </a>
-            )}
+      </header>
+
+      {(full || beats.length > 1) && (
+        <nav aria-label="In this reading" className="reading-index -mx-4 sm:-mx-6 px-4 sm:px-6">
+          <div className="flex gap-x-6 overflow-x-auto whitespace-nowrap py-3 text-[0.66rem] uppercase tracking-[0.16em] text-ink-mute [scrollbar-width:none] sm:justify-center">
+            {full && <a href="#text" className="hover:text-accent transition-colors">The text</a>}
             {beats.map((b, i) => (
-              <a key={b.id} href={`#${b.id}`} className="smallcaps text-ink hover:text-accent transition-colors">
+              <a key={b.id} href={`#${b.id}`} className="hover:text-accent transition-colors">
                 {ROMAN[i]}. {b.label}
               </a>
             ))}
-          </nav>
-        )}
-        <MusicLinks artist={artistName(song.artist)} title={song.title} showArtist />
-        <ShareBar
-          className="mt-5"
-          what="song"
-          path={songPath(song.artist, song.title)}
-          text={`${song.title} by ${artistName(song.artist)}, read line by line on LyricStats`}
-          cardPath={`/card/song?${new URLSearchParams({ artist: song.artist, title: song.title })}`}
-        />
-      </header>
+          </div>
+        </nav>
+      )}
 
       {!full && <NoText song={song} />}
+      {!full && <MusicLinks artist={artistName(song.artist)} title={song.title} showArtist className="mt-8 text-lg text-center" />}
 
       {full && (
         <section id="text" className="scroll-mt-8 border-b border-rule-strong py-12 sm:py-16">
@@ -184,6 +185,7 @@ export function SongReading({ song: given }: { song: SongPayload }) {
             Read from {SOURCE_NAMES[song.source] ?? "the stored"} text. Another transcription would change the
             count a little; the shape would hold.
           </p>
+          <MusicLinks artist={artistName(song.artist)} title={song.title} showArtist className="mt-6 text-lg" />
         </section>
       )}
 
