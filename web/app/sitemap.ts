@@ -7,9 +7,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${SITE_URL}/issues`, lastModified, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/issues/01`, lastModified: new Date("2026-06-11"), priority: 0.6 },
+    { url: `${SITE_URL}/issues/02`, lastModified: new Date("2026-09-14"), priority: 0.6 },
     {
-      url: `${SITE_URL}/issues/02`,
-      lastModified: new Date("2026-09-14"),
+      url: `${SITE_URL}/issues/03`,
+      lastModified: new Date("2026-12-08"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
