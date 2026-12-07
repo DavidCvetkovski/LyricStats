@@ -532,31 +532,35 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
         signature={signature}
       />
 
-      <HighlightsShowcase stats={s} artistName={data.name} />
-
       {(staples.length > 0 || signature) && (
-        <section className="mt-16 sm:mt-24">
-          <p className="smallcaps mb-8">The words</p>
-          <div className="grid gap-12 lg:grid-cols-2 lg:gap-20 items-start">
-            {staples.length > 0 && (
-              <div>
-                <WordTable title="The staples" rows={staples} motifWord={topStaple} unit="times" />
+        <section className="mt-16 sm:mt-24 border-t border-rule-strong pt-12 sm:pt-16">
+          {signature && signature.words.length > 0 && (
+            <SignatureWords signature={signature} by={titleCase(data.name)} songCount={s.song_count} />
+          )}
+          {staples.length > 0 && (
+            <details className={`group ${signature && signature.words.length > 0 ? "mt-10" : ""}`} open={!signature || signature.words.length === 0}>
+              <summary className="cursor-pointer list-none inline-flex items-center gap-2 text-[0.72rem] uppercase tracking-[0.18em] text-ink-mute hover:text-accent transition-colors [&::-webkit-details-marker]:hidden">
+                <span className="group-open:hidden">Show most-used words</span>
+                <span className="hidden group-open:inline">Hide most-used words</span>
+                <span aria-hidden className="transition-transform group-open:rotate-180">▾</span>
+              </summary>
+              <div className="mt-6 max-w-xl">
+                <WordTable title="Most used" rows={staples} motifWord={topStaple} unit="times" />
                 <p className="mt-3 text-[0.78rem] italic text-ink-mute">
-                  Grammar and ad-libs set aside, and words heard in only a song or two. The rule beneath each
-                  word is its share of the most-used
+                  The words said most, whether or not others say them too. Grammar and ad-libs set aside, and
+                  words heard in only a song or two
                   {topStaple && topStapleSongs
                     ? `; “${topStaple}” turns up in ${topStapleSongs} of ${s.song_count} songs`
                     : ""}
                   .
                 </p>
               </div>
-            )}
-            {signature && signature.words.length > 0 && (
-              <SignatureWords signature={signature} by={titleCase(data.name)} />
-            )}
-          </div>
+            </details>
+          )}
         </section>
       )}
+
+      <HighlightsShowcase stats={s} artistName={data.name} />
 
       {hasCatalogue && (
       <section className="mt-16 sm:mt-20">

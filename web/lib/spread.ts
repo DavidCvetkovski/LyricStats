@@ -29,9 +29,16 @@ export function spreadStaples(rows: [string, number, number][], songCount: numbe
 export function steadySignature(signature: Signature | null, songCount: number): Signature | null {
   if (!signature) return null;
   const min = signatureMin(songCount);
-  const words = signature.words.filter(([, songs]) => songs >= min);
+  // The list beside it asks less of each word than the one word chosen to lead.
+  const words = signature.words.filter(([, songs]) => songs >= stapleMin(songCount));
+  const leaders = words.filter(([, songs]) => songs >= min);
   if (signature.songs >= min) return { ...signature, words };
-  const next = words[0];
+  const next = leaders[0];
   if (!next) return { ...signature, words: [], word: "", songs: 0, uses: 0, quote: null };
-  return { ...signature, word: next[0], songs: next[1], uses: next[2], quote: null, words };
+  // The leader moves to the top of the list; the rest keep their order.
+  return {
+    ...signature,
+    word: next[0], songs: next[1], uses: next[2], quote: null,
+    words: [next, ...words.filter(([w]) => w !== next[0])],
+  };
 }

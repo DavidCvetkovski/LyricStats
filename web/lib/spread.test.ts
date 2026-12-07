@@ -20,6 +20,7 @@ describe("steadySignature", () => {
     expect(s.word).toBe("home");
     expect(s.songs).toBe(9);
     expect(s.quote).toBeNull();
+    // The list keeps words in 4+ songs (3% of 110), the leader first.
     expect(s.words.map(([w]) => w)).toEqual(["home"]);
   });
   it("keeps a signature that is spread wide enough", () => {
