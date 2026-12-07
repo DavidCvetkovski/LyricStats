@@ -4,6 +4,7 @@ import { Count, Reveal } from "@/components/EditorialMotion";
 import { SITE_URL } from "@/lib/site";
 import { songPath } from "@/lib/slug";
 import data from "@/content/issues/03.json";
+import { artistPath } from "@/lib/slug";
 
 /**
  * Issue 03. Spotify Wrapped 2026's global top ten artists, read through the
@@ -44,7 +45,7 @@ const album = data.album_of_the_year;
 const song = data.song_of_the_year;
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
-const artistHref = (name: string) => `/artist?name=${encodeURIComponent(name)}`;
+const artistHref = artistPath;
 const byRepetition = [...top].sort((a, b) => a.median_repetition - b.median_repetition);
 const LADDER_MAX = 0.45;
 
@@ -166,7 +167,7 @@ export default function IssueThree() {
           <div className="flex gap-3 flex-wrap border-t border-rule pt-7">
             <Link className="pill" prefetch={false} href={artistHref("Bad Bunny")}>Read Bad Bunny →</Link>
             <Link className="pill" prefetch={false} href={artistHref("Drake")}>Read Drake →</Link>
-            <Link className="pill pill-ghost" prefetch={false} href="/artist">Read any artist →</Link>
+            <Link className="pill pill-ghost" prefetch={false} href="/">Read any artist →</Link>
           </div>
         </div>
 
