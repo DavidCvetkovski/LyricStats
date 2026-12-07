@@ -4,6 +4,7 @@ import "./globals.css";
 import { Masthead } from "@/components/Masthead";
 import { Colophon } from "@/components/Colophon";
 import { SITE_URL } from "@/lib/site";
+import { Analytics } from "@/components/Analytics";
 
 const serif = Fraunces({
   variable: "--font-serif",
@@ -94,6 +95,7 @@ export default function RootLayout({
         <Masthead />
         <main id="main-content" tabIndex={-1} className="flex-1 w-full">{children}</main>
         <Colophon />
+        <Analytics />
       </body>
     </html>
   );

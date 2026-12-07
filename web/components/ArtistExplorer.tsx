@@ -22,6 +22,10 @@ import { artistCache } from "@/lib/cache";
 import { titleCase } from "@/lib/utils";
 import { ArtistAutocomplete } from "@/components/ArtistAutocomplete";
 import { MusicLinks } from "@/components/MusicLinks";
+import { ShareBar } from "@/components/ShareBar";
+import { SupportBox } from "@/components/SupportBox";
+import { AdSlot } from "@/components/AdSlot";
+import { track } from "@/lib/track";
 import { SignatureWords } from "@/components/SignatureWords";
 import { vocabulary } from "@/lib/filler";
 import { artistPath, songPath } from "@/lib/slug";
@@ -326,7 +330,19 @@ function ArtistStarters() {
         </div>
       </section>
 
-      <aside className="mt-14 sm:mt-20 border-t border-b border-rule-strong py-5 sm:py-6">
+      <aside className="mt-14 sm:mt-20 border-4 border-double border-rule-strong p-5 sm:p-7">
+        <Link href="/wrapped" prefetch={false} className="group flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+          <span>
+            <span className="smallcaps text-accent block mb-1">New · Lyric Wrapped 2026</span>
+            <span className="display text-2xl sm:text-3xl block group-hover:text-accent transition-colors">
+              Your recap counted minutes. Count the words.
+            </span>
+          </span>
+          <span className="pill shrink-0 self-start sm:self-auto">Make yours →</span>
+        </Link>
+      </aside>
+
+      <aside className="mt-10 border-t border-b border-rule-strong py-5 sm:py-6">
         <Link
           href={latestIssue.href}
           prefetch={false}
@@ -348,6 +364,10 @@ type SortOrder = "asc" | "desc";
 function ArtistView({ data }: { data: ArtistPayload }) {
   const s = data.stats;
   const containerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    track("artist_view", { artist: data.name, source: data.source ?? null });
+  }, [data.name, data.source]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -456,6 +476,13 @@ function ArtistView({ data }: { data: ArtistPayload }) {
           {s.total_unique_words.toLocaleString()} distinct
         </p>
         <MusicLinks artist={data.name} />
+        <ShareBar
+          className="mt-4"
+          what="artist"
+          path={artistPath(data.name)}
+          text={`${titleCase(data.name)}'s lyrics in numbers on LyricStats`}
+          cardPath={`/card/artist?${new URLSearchParams({ name: data.name })}`}
+        />
         {data.limited && (
           <p className="mt-2 text-[0.72rem] uppercase tracking-[0.18em] text-ink-mute">
             Limited view — this artist isn’t in our dataset, so only{" "}
@@ -648,6 +675,8 @@ function ArtistView({ data }: { data: ArtistPayload }) {
         </div>
       </section>
       )}
+      <AdSlot slot="artist-foot" />
+      <SupportBox />
     </article>
   );
 }

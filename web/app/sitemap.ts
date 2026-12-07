@@ -20,6 +20,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    { url: `${SITE_URL}/wrapped`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/about`, lastModified, changeFrequency: "monthly", priority: 0.5 },
     {
       url: `${SITE_URL}/song`,
       lastModified,

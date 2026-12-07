@@ -61,6 +61,7 @@ export function Masthead() {
           {[
             {href: "/", label: "Artists", active: pathname === "/"},
             {href: "/song", label: "Songs", active: pathname.startsWith("/song")},
+            {href: "/wrapped", label: "Wrapped", active: pathname.startsWith("/wrapped")},
             {href: "/issues", label: "Journal", active: pathname.startsWith("/issues")},
           ].map(item => <Link key={item.href} href={item.href} prefetch={false} data-active={item.active} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link>)}
         </nav>

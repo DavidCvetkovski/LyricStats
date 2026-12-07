@@ -578,7 +578,8 @@ mark.song-drop {
  .masthead-folio {padding-top:12px;}
  .masthead-note {font-size:.75rem;}
  .masthead-wordmark {margin:24px auto 26px;}
- .masthead-nav > a {padding-top:16px;padding-bottom:15px;}
+ .masthead-nav > a {padding-top:16px;padding-bottom:15px;letter-spacing:.1em;padding-left:2px;padding-right:2px;}
+ .masthead-nav {gap:clamp(0.9rem,5vw,2.5rem);}
  .issue-picker-panel {padding:0 18px;}
  .colophon-grid {grid-template-columns:1fr 1fr; gap:35px 28px; padding-top:24px;}
  .colophon-imprint {grid-column:1/-1; display:grid; grid-template-columns:1fr 1.1fr; column-gap:20px; align-items:start;}

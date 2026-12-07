@@ -1,4 +1,4 @@
-import type { SongPayload } from "./types";
+import type { ArtistPayload, SongPayload } from "./types";
 
 /**
  * The API as seen from the server. In production NEXT_PUBLIC_API_BASE points
@@ -23,4 +23,23 @@ export async function fetchSong(artist: string, title: string): Promise<SongPayl
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`API ${res.status}`);
   return (await res.json()) as SongPayload;
+}
+
+/**
+ * An artist's catalogue figures, for share cards and metadata. Only answers
+ * for artists already read (dataset or cache); null otherwise, so a card
+ * falls back to the name alone instead of starting a fetch.
+ */
+export async function fetchArtist(name: string): Promise<ArtistPayload | null> {
+  const q = new URLSearchParams({ name, min: "500" });
+  try {
+    const res = await fetch(`${apiBase()}/api/artist?${q.toString()}`, {
+      next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as ArtistPayload;
+  } catch {
+    return null;
+  }
 }
