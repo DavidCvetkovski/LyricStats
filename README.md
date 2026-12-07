@@ -4,7 +4,7 @@ A small web app that shows stats for lyrics — per song and per artist. **Live 
 
 Pulls lyrics from Genius (with lrclib / lyrics.ovh fallbacks), caches everything in SQLite locally (Postgres in production), and computes a growing set of stats: word counts, vocabulary richness, top words, structure, line repetition, chorus share, and more.
 
-The site is styled as a quarterly broadsheet: the front page is the current issue's feature essay, written from the database itself. Issue 01, "The Monsters of Sarajevo," reads Jala Brat & Buba Corelli's full catalogues (492 songs, 180k words) against their 2026 album *GODZILLA*.
+The site is styled as a quarterly broadsheet: the front page is the current issue's feature essay, written from the database itself. The current issue, 03, "The talkers at the top," reads Spotify Wrapped 2026's ten most-streamed artists (2,655 songs, 1.1M words) for how often their songs repeat themselves. Earlier issues stay in the archive at `/issues`: 02 on catalogue comebacks, and 01, "The Monsters of Sarajevo," on Jala Brat & Buba Corelli's *GODZILLA*.
 
 See [PLAN.md](PLAN.md) for the original roadmap (historical — it predates the move from Streamlit to FastAPI + Next.js).
 

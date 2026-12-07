@@ -13,6 +13,23 @@ export const metadata: Metadata = {
   },
 };
 
+function TalkersCover() {
+  return (
+    <div className="relative flex min-h-[29rem] flex-col overflow-hidden bg-ink px-7 py-6 text-paper sm:min-h-[35rem] sm:px-9 sm:py-8" aria-hidden="true">
+      <div className="flex items-baseline justify-between border-b border-paper/40 pb-4">
+        <span className="font-serif italic text-xl">The Review</span>
+        <span className="text-[.65rem] tracking-[.2em]">NO. 03</span>
+      </div>
+      <p className="mt-8 text-[.6rem] uppercase tracking-[.2em] text-paper/70 sm:mt-10">The year, wrapped</p>
+      <p className="display mt-4 max-w-[16rem] text-[2.6rem] leading-[1.03] sm:text-[3.3rem]">The talkers<br/>at the <em>top.</em></p>
+      <div className="relative mt-auto pt-9">
+        <p className="figure text-[clamp(4rem,13vw,8rem)] leading-none tracking-[-.06em] text-paper/85">19<span className="italic text-paper">%</span></p>
+        <p className="mt-5 border-t border-paper/40 pt-4 text-[.6rem] uppercase tracking-[.16em] text-paper/80">Of a number-one song, said twice.</p>
+      </div>
+    </div>
+  );
+}
+
 function SecondLifeCover() {
   return (
     <div className="relative flex min-h-[29rem] flex-col overflow-hidden bg-accent px-7 py-6 text-paper sm:min-h-[35rem] sm:px-9 sm:py-8" aria-hidden="true">
@@ -76,7 +93,7 @@ export default function IssuesPage() {
               className="group block outline-offset-8"
             >
               <div className="transition-transform duration-300 ease-out group-hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none">
-                {issue.id === "02" ? <SecondLifeCover/> : <MonstersCover/>}
+                {issue.id === "03" ? <TalkersCover/> : issue.id === "02" ? <SecondLifeCover/> : <MonstersCover/>}
               </div>
               <div id={`issue-${issue.id}-details`} className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-[.6rem] uppercase tracking-[.14em] text-ink-mute">
                 <span className="text-ink">Issue {issue.id}</span>

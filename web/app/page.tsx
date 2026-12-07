@@ -1,1 +1,1 @@
-export { default, metadata } from "./issues/02/page";
+export { default, metadata } from "./issues/03/page";
