@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "issue": "03",
+  "extracted_at": "2026-12-07T15:50:00+00:00",
+  "source": {
+    "api": "https://api.lyricstats.dev/api/artist?name=<artist>",
+    "archive_baseline": "lyricstats/data/song_quantiles.json (built 2026-09-21; 1,409,509 sampled rows of 4,723,984 archive songs)",
+    "chart": "Spotify Wrapped 2026 global top artists, announced 2 December 2026 (via Music Business Worldwide)",
+    "notes": "repetition_ratio = 1 - unique lines / total lines. Catalogues are LyricStats dataset snapshots (capped at 500 songs), not complete discographies."
+  },
+  "archive_medians": {
+    "word_count": 235,
+    "repetition_ratio": 0.3065,
+    "hook_share": 0.2787,
+    "wpm": 63.9
+  },
+  "wrapped_top_10": [
+    {
+      "rank": 1,
+      "artist": "Bad Bunny",
+      "song_count": 258,
+      "total_words": 127410,
+      "total_unique_words": 11246,
+      "median_words": 457.5,
+      "median_repetition": 0.19,
+      "avg_repetition": 0.1995,
+      "share_songs_repetition_40pct_plus": 0.031,
+      "avg_hook_share": 0.1811,
+      "avg_wpm": 128.6965,
+      "avg_rhyme": 0.1898,
+      "avg_first_word_s": 7.0853
+    },
+    {
+      "rank": 2,
+      "artist": "Drake",
+      "song_count": 500,
+      "total_words": 301091,
+      "total_unique_words": 13421,
+      "median_words": 555,
+      "median_repetition": 0.19,
+      "avg_repetition": 0.2001,
+      "share_songs_repetition_40pct_plus": 0.09,
+      "avg_hook_share": 0.1889,
+      "avg_wpm": 142.5375,
+      "avg_rhyme": 0.1611,
+      "avg_first_word_s": 7.5295
+    },
+    {
+      "rank": 3,
+      "artist": "Taylor Swift",
+      "song_count": 269,
+      "total_words": 95726,
+      "total_unique_words": 5098,
+      "median_words": 357,
+      "median_repetition": 0.3,
+      "avg_repetition": 0.3,
+      "share_songs_repetition_40pct_plus": 0.204,
+      "avg_hook_share": 0.2998,
+      "avg_wpm": 93.5925,
+      "avg_rhyme": 0.0964,
+      "avg_first_word_s": 10.9356
+    },
+    {
+      "rank": 4,
+      "artist": "The Weeknd",
+      "song_count": 211,
+      "total_words": 81783,
+      "total_unique_words": 4705,
+      "median_words": 372,
+      "median_repetition": 0.25,
+      "avg_repetition": 0.2642,
+      "share_songs_repetition_40pct_plus": 0.209,
+      "avg_hook_share": 0.2351,
+      "avg_wpm": 96.8725,
+      "avg_rhyme": 0.1767,
+      "avg_first_word_s": 14.0282
+    },
+    {
+      "rank": 5,
+      "artist": "BTS",
+      "song_count": 206,
+      "total_words": 67114,
+      "total_unique_words": 14022,
+      "median_words": 328.5,
+      "median_repetition": 0.32,
+      "avg_repetition": 0.3039,
+      "share_songs_repetition_40pct_plus": 0.282,
+      "avg_hook_share": 0.2974,
+      "avg_wpm": 90.066,
+      "avg_rhyme": 0.128,
+      "avg_first_word_s": 9.4431
+    },
+    {
+      "rank": 6,
+      "artist": "Justin Bieber",
+      "song_count": 227,
+      "total_words": 85513,
+      "total_unique_words": 4402,
+      "median_words": 362,
+      "median_repetition": 0.31,
+      "avg_repetition": 0.3095,
+      "share_songs_repetition_40pct_plus": 0.282,
+      "avg_hook_share": 0.2954,
+      "avg_wpm": 110.7577,
+      "avg_rhyme": 0.145,
+      "avg_first_word_s": 7.5953
+    },
+    {
+      "rank": 7,
+      "artist": "Bruno Mars",
+      "song_count": 73,
+      "total_words": 27755,
+      "total_unique_words": 2204,
+      "median_words": 369,
+      "median_repetition": 0.35,
+      "avg_repetition": 0.3441,
+      "share_songs_repetition_40pct_plus": 0.342,
+      "avg_hook_share": 0.3314,
+      "avg_wpm": 109.6861,
+      "avg_rhyme": 0.1193,
+      "avg_first_word_s": 8.1403
+    },
+    {
+      "rank": 8,
+      "artist": "Ariana Grande",
+      "song_count": 195,
+      "total_words": 72140,
+      "total_unique_words": 3766,
+      "median_words": 367,
+      "median_repetition": 0.33,
+      "avg_repetition": 0.3218,
+      "share_songs_repetition_40pct_plus": 0.333,
+      "avg_hook_share": 0.3018,
+      "avg_wpm": 110.5482,
+      "avg_rhyme": 0.1363,
+      "avg_first_word_s": 9.2603
+    },
+    {
+      "rank": 9,
+      "artist": "Arijit Singh",
+      "song_count": 499,
+      "total_words": 175753,
+      "total_unique_words": 6941,
+      "median_words": 315,
+      "median_repetition": 0.38,
+      "avg_repetition": 0.383,
+      "share_songs_repetition_40pct_plus": 0.463,
+      "avg_hook_share": 0.3451,
+      "avg_wpm": 71.1864,
+      "avg_rhyme": 0.2037,
+      "avg_first_word_s": 20.2859
+    },
+    {
+      "rank": 10,
+      "artist": "Michael Jackson",
+      "song_count": 217,
+      "total_words": 74845,
+      "total_unique_words": 3661,
+      "median_words": 314,
+      "median_repetition": 0.35,
+      "avg_repetition": 0.3345,
+      "share_songs_repetition_40pct_plus": 0.369,
+      "avg_hook_share": 0.3257,
+      "avg_wpm": 82.2737,
+      "avg_rhyme": 0.1403,
+      "avg_first_word_s": 21.1136
+    }
+  ],
+  "album_of_the_year": {
+    "title": "DeBÍ TiRAR MáS FOToS",
+    "artist": "Bad Bunny",
+    "tracks_matched": 17,
+    "total_words": 7167,
+    "median_repetition": 0.15,
+    "tracks": [
+      {
+        "title": "NUEVAYoL",
+        "word_count": 918,
+        "unique_words": 294,
+        "repetition_ratio": 0.24
+      },
+      {
+        "title": "VeLDÁ",
+        "word_count": 616,
+        "unique_words": 240,
+        "repetition_ratio": 0.18
+      },
+      {
+        "title": "DtMF",
+        "word_count": 484,
+        "unique_words": 223,
+        "repetition_ratio": 0.13
+      },
+      {
+        "title": "EoO",
+        "word_count": 467,
+        "unique_words": 191,
+        "repetition_ratio": 0.11
+      },
+      {
+        "title": "CAFé CON RON",
+        "word_count": 458,
+        "unique_words": 155,
+        "repetition_ratio": 0.24
+      },
+      {
+        "title": "LA MuDANZA",
+        "word_count": 440,
+        "unique_words": 229,
+        "repetition_ratio": 0.07
+      },
+      {
+        "title": "KETU TeCRÉ",
+        "word_count": 419,
+        "unique_words": 185,
+        "repetition_ratio": 0.09
+      },
+      {
+        "title": "BAILE INoLVIDABLE",
+        "word_count": 418,
+        "unique_words": 140,
+        "repetition_ratio": 0.35
+      },
+      {
+        "title": "WELTiTA",
+        "word_count": 406,
+        "unique_words": 163,
+        "repetition_ratio": 0.15
+      },
+      {
+        "title": "KLOuFRENS",
+        "word_count": 393,
+        "unique_words": 175,
+        "repetition_ratio": 0.15
+      },
+      {
+        "title": "VOY A LLeVARTE PA PR",
+        "word_count": 383,
+        "unique_words": 183,
+        "repetition_ratio": 0.11
+      },
+      {
+        "title": "PERFuMITO NUEVO",
+        "word_count": 350,
+        "unique_words": 175,
+        "repetition_ratio": 0.04
+      },
+      {
+        "title": "BOKeTE",
+        "word_count": 346,
+        "unique_words": 172,
+        "repetition_ratio": 0.06
+      },
+      {
+        "title": "EL CLúB",
+        "word_count": 328,
+        "unique_words": 139,
+        "repetition_ratio": 0.16
+      },
+      {
+        "title": "PIToRRO DE COCO",
+        "word_count": 288,
+        "unique_words": 124,
+        "repetition_ratio": 0.18
+      },
+      {
+        "title": "LO QUE LE PASÓ A HAWAii",
+        "word_count": 253,
+        "unique_words": 117,
+        "repetition_ratio": 0.25
+      },
+      {
+        "title": "TURiSTA",
+        "word_count": 200,
+        "unique_words": 87,
+        "repetition_ratio": 0.24
+      }
+    ]
+  },
+  "song_of_the_year": {
+    "title": "End of Beginning",
+    "artist": "Djo",
+    "word_count": 196,
+    "unique_words": 71,
+    "repetition_ratio": 0.27
+  }
+}
