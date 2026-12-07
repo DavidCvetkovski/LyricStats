@@ -26,7 +26,7 @@ def verify_merge():
         print("FAIL: Taylor Swift not found!")
         sys.exit(1)
 
-    print(f"\nTaylor Swift stats:")
+    print("\nTaylor Swift stats:")
     print(f"Song Count: {row['song_count']}")
     songs = json.loads(row["songs_json"])
     print(f"Songs in JSON array: {len(songs)}")
@@ -48,7 +48,7 @@ def verify_merge():
     # Test 3: Voyage verification
     row2 = conn.execute("SELECT * FROM artistaggregate WHERE name_key = 'voyage'").fetchone()
     if row2:
-        print(f"\nVoyage stats:")
+        print("\nVoyage stats:")
         print(f"Song Count: {row2['song_count']}")
         if row2["song_count"] < 10:
             print("FAIL: Voyage song count too low.")

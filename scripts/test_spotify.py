@@ -1,7 +1,5 @@
 import sqlite3
 import pandas as pd
-import json
-import os
 import sys
 
 
@@ -82,11 +80,11 @@ for artist in artists_to_check:
     }
 
 for artist, data in results.items():
-    print(f"\n======================================")
+    print("\n======================================")
     print(f"Artist: {artist.title()}")
     print(f"Genius Track Count: {data['genius_total']}")
     print(f"Spotify Track Count: {data['spotify_total']}")
     print(f"Songs in Genius but NOT in Spotify Dataset: {len(data['missing_in_spotify'])}")
-    print(f"Top 20 examples of songs Spotify 'missed':")
+    print("Top 20 examples of songs Spotify 'missed':")
     for s in data["missing_in_spotify"][:20]:
         print(f"  - {s}")

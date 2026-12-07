@@ -21,10 +21,6 @@ first.
   guarded by `SEED_KEY`), but if the API ever grows mutating or quota-bound
   endpoints, tighten it to this project's own preview-URL pattern, e.g.
   `^https://lyricstats[a-z0-9-]*\.vercel\.app$`.
-- **Docker/Fly leftovers** — `Dockerfile`, `.dockerignore` and
-  `scripts/entrypoint.sh` remain from the removed Fly.io deployment
-  (`entrypoint.sh` still says "inside one Fly machine"). They still work for
-  generic self-hosting; delete them if Vercel is the only target.
 - **`vercel.json` rewrites everything to the function** — `/(.*) →
   /api/index` means even static-asset-looking paths hit Python. Fine for an
   API-only project; just don't add static files to the root project expecting
