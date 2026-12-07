@@ -89,8 +89,8 @@ const STAT_REGISTRY: StatDef[] = [
     low: "leans on the hook **less** than",
     highFlourish: "built to be sung back",
     lowFlourish: "the verse does the work",
-    lowEnd: "less hook",
-    highEnd: "more hook",
+    lowEnd: "less",
+    highEnd: "more",
   },
   {
     key: "avg_rhyme",
@@ -103,8 +103,8 @@ const STAT_REGISTRY: StatDef[] = [
     low: "rhymes **less** than",
     highFlourish: "line after line finds its echo",
     lowFlourish: "words chosen for meaning over sound",
-    lowEnd: "less rhyme",
-    highEnd: "more rhyme",
+    lowEnd: "less",
+    highEnd: "more",
   },
   {
     key: "avg_repetition_ratio",
@@ -117,8 +117,8 @@ const STAT_REGISTRY: StatDef[] = [
     low: "repeats lines **less** than",
     highFlourish: "mantras, not verses",
     lowFlourish: "rarely saying the same thing twice",
-    lowEnd: "less repeated",
-    highEnd: "more repeated",
+    lowEnd: "less",
+    highEnd: "more",
   },
   {
     key: "question_share",
@@ -330,7 +330,7 @@ function Ruler({ stat, revealed }: { stat: RankedStat; revealed: boolean }) {
       <div className="relative h-10" aria-hidden>
         <span
           className="absolute -top-1 smallcaps text-[0.6rem] text-accent whitespace-nowrap -translate-x-1/2 transition-all duration-1000 ease-out"
-          style={{ left: revealed ? `${at}%` : "50%", opacity: revealed ? 1 : 0 }}
+          style={{ left: `${at}%` }}
         >
           {ordinal(rank)}
         </span>
@@ -340,7 +340,7 @@ function Ruler({ stat, revealed }: { stat: RankedStat; revealed: boolean }) {
         <div className="absolute top-[1.3rem] w-px h-3 bg-ink-mute" style={{ left: "50%" }} />
         <div
           className="absolute top-[1.05rem] h-4 w-4 -ml-2 rounded-full border-[3px] border-paper bg-accent transition-all duration-1000 ease-out"
-          style={{ left: revealed ? `${at}%` : "50%", opacity: revealed ? 1 : 0 }}
+          style={{ left: `${at}%` }}
         />
       </div>
       <figcaption className="grid grid-cols-3 text-[0.62rem] uppercase tracking-[0.14em] text-ink-mute" aria-hidden>
@@ -421,7 +421,7 @@ function StatCard({ stat, index, isHero, artistName, align = "left", aside }: Ca
 }
 
 /** One figure in the band: value, what it measures, the rule, the comparison. */
-function CompactFigure({ stat, index }: { stat: RankedStat; index: number }) {
+function CompactFigure({ stat, index, withSentence }: { stat: RankedStat; index: number; withSentence: boolean }) {
   const { ref, revealed } = useScrollReveal(0.25);
   const label = typeof stat.def.label === "function" ? stat.def.label(stat.isHigh) : stat.def.label;
   return (
@@ -434,9 +434,11 @@ function CompactFigure({ stat, index }: { stat: RankedStat; index: number }) {
       </div>
       <p className="font-serif italic text-lg text-ink-soft mt-2">{stat.def.unit}</p>
       <Ruler stat={stat} revealed={revealed} />
-      <p className="font-serif text-base text-ink-soft mt-4">
-        <HighlightedText text={statSentence(stat)} />
-      </p>
+      {withSentence && (
+        <p className="font-serif text-base text-ink-soft mt-4">
+          <HighlightedText text={statSentence(stat)} />
+        </p>
+      )}
     </div>
   );
 }
@@ -479,7 +481,7 @@ export function ArtistStory({ artistName, stats, signature = null, withSignature
         </h3>
         <div className="mt-10 grid gap-12 md:grid-cols-3 md:gap-10 border-t border-rule-strong pt-8">
           {top3.map((stat, i) => (
-            <CompactFigure key={stat.def.key} stat={stat} index={i} />
+            <CompactFigure key={stat.def.key} stat={stat} index={i} withSentence={i > 0} />
           ))}
         </div>
       </section>
