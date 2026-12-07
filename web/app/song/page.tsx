@@ -68,7 +68,6 @@ async function Shelf() {
     <section className="mt-16 sm:mt-24" aria-labelledby="shelf">
       <div className="flex items-baseline justify-between border-b border-rule-strong pb-3">
         <h2 id="shelf" className="display text-3xl sm:text-4xl">The shelf</h2>
-        <p className="smallcaps">{songs.length} readings · open any</p>
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 border-l border-rule">
         {songs.map((s) => {
@@ -97,17 +96,10 @@ async function Shelf() {
           );
         })}
       </div>
-      <p className="mt-3 text-xs text-ink-mute">Bars: each line of the song, as tall as its word count.</p>
     </section>
   );
 }
 
-const READING: [string, string, string][] = [
-  ["I", "The hook", "Which line comes back, how often, and where in the song it lands."],
-  ["II", "The clock", "Words a minute, the wait for the first word, the longest silence, from timed lyrics."],
-  ["III", "The vocabulary", "Most-used words, words used once, the longest word, and how varied it all is."],
-  ["IV", "In the catalogue", "Where the song ranks against everything else the artist has recorded."],
-];
 
 export default function SongsLanding() {
   return (
@@ -116,18 +108,6 @@ export default function SongsLanding() {
         <SongSearch />
       </Suspense>
 
-      <section className="mt-16 sm:mt-20 border-t-4 border-double border-rule-strong pt-8" aria-labelledby="what-you-get">
-        <p id="what-you-get" className="smallcaps mb-6">What a reading shows you</p>
-        <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {READING.map(([n, head, body]) => (
-            <li key={n} className="border-t border-rule-strong pt-4">
-              <span className="figure text-accent text-lg">{n}.</span>
-              <p className="display text-2xl mt-1">{head}</p>
-              <p className="mt-2 text-[0.92rem] text-ink-soft leading-relaxed">{body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
 
       <Suspense fallback={<p className="mt-16 smallcaps">Setting the shelf…</p>}>
         <Shelf />
@@ -137,12 +117,10 @@ export default function SongsLanding() {
         <Link href="/wrapped" prefetch={false} className="group border-4 border-double border-rule-strong p-6 hover:border-accent transition-colors">
           <p className="smallcaps text-accent">Lyric Wrapped 2026</p>
           <p className="display text-2xl sm:text-3xl mt-2 group-hover:text-accent transition-colors">Your top five artists, in words →</p>
-          <p className="mt-2 text-sm text-ink-soft">Who's wordiest, who repeats most, and the word each one keeps coming back to.</p>
         </Link>
         <Link href={artistPath("Taylor Swift")} prefetch={false} className="group border-4 border-double border-rule-strong p-6 hover:border-accent transition-colors">
-          <p className="smallcaps">The artist</p>
-          <p className="display text-2xl sm:text-3xl mt-2 group-hover:text-accent transition-colors">A whole catalogue at once →</p>
-          <p className="mt-2 text-sm text-ink-soft">Read every song an artist has recorded as one text.</p>
+          <p className="smallcaps">Artists</p>
+          <p className="display text-2xl sm:text-3xl mt-2 group-hover:text-accent transition-colors">Every song, one artist →</p>
         </Link>
       </aside>
     </div>

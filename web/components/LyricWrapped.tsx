@@ -97,14 +97,12 @@ export function LyricWrapped({ initial }: { initial: string[] }) {
       {/* ── the masthead of the page ─────────────────────────────── */}
       <header className="grid gap-10 lg:grid-cols-[1.25fr_1fr] items-center border-b border-rule-strong pb-10 sm:pb-14">
         <div>
-          <p className="smallcaps text-accent mb-3">Lyric Wrapped · 2026 · free, no sign-up</p>
+          <p className="smallcaps text-accent mb-3">Lyric Wrapped 2026</p>
           <h1 className="display text-ink leading-[0.95]" style={{ fontSize: "clamp(2.75rem, 9vw, 5.5rem)" }}>
             Your year,<br />in words.
           </h1>
           <p className="mt-5 font-serif italic text-lg sm:text-xl text-ink-soft max-w-xl leading-relaxed">
-            Your recap counted the minutes. Name the five artists you played most and we'll read every song
-            they've recorded: who's wordiest, who's fastest, who repeats themselves, and the one word each of
-            them can't stop saying.
+            Your recap counted minutes. Name your top five and we'll count the words.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <a href="#build" className="pill">Make yours ↓</a>
@@ -124,7 +122,7 @@ export function LyricWrapped({ initial }: { initial: string[] }) {
 
       {/* ── 01 · the five ─────────────────────────────────────────── */}
       <section id="build" className="mt-12 sm:mt-16 scroll-mt-6" aria-labelledby="step-one">
-        <StepHead n="01" id="step-one" title="Your five" note="The artists you played most this year." />
+        <StepHead n="01" id="step-one" title="Your five" />
 
         <ol className="mt-6 grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-5">
           {Array.from({ length: MAX }).map((_, i) => {
@@ -189,12 +187,11 @@ export function LyricWrapped({ initial }: { initial: string[] }) {
   );
 }
 
-function StepHead({ n, id, title, note }: { n: string; id: string; title: string; note: string }) {
+function StepHead({ n, id, title }: { n: string; id: string; title: string }) {
   return (
     <div className="flex items-baseline gap-4 border-b border-rule-strong pb-3">
       <span className="figure text-accent text-2xl">{n}</span>
       <h2 id={id} className="display text-3xl sm:text-4xl">{title}</h2>
-      <p className="hidden sm:block ml-auto text-sm italic text-ink-mute">{note}</p>
     </div>
   );
 }
@@ -211,18 +208,16 @@ function Result({ summary, built, ref }: { summary: WrappedSummary; built: strin
 
   return (
     <section ref={ref} className="mt-16 sm:mt-24 scroll-mt-6 rise" aria-labelledby="step-two">
-      <StepHead n="02" id="step-two" title="Your year in words" note="Read from every song on file for each artist." />
+      <StepHead n="02" id="step-two" title="Your year in words" />
 
       {/* the headline figure */}
       <div className="mt-8 border-4 border-double border-rule-strong p-6 sm:p-12 text-center">
-        <p className="smallcaps text-accent">My Lyric Wrapped · 2026</p>
         <p className="display mt-3 leading-none" style={{ fontSize: "clamp(3rem, 12vw, 7.5rem)" }}>
           {summary.words.toLocaleString("en-GB")}
         </p>
         <p className="display text-2xl sm:text-3xl mt-1">words</p>
         <p className="mt-4 font-serif italic text-lg text-ink-soft max-w-2xl mx-auto">
           across {summary.songs.toLocaleString("en-GB")} songs by {listOf(summary.artists.map((a) => a.name))}.
-          {summary.artists.length > 1 && ` That's about ${Math.round(summary.words / 90000) || 1} novel${Math.round(summary.words / 90000) > 1 ? "s" : ""} of lyrics.`}
         </p>
       </div>
 
@@ -252,7 +247,7 @@ function Result({ summary, built, ref }: { summary: WrappedSummary; built: strin
               )}
               {a.careerLine && (
                 <blockquote className="mt-3 font-serif italic text-ink-soft leading-snug">
-                  Their most-sung line: “{a.careerLine.line}” <span className="not-italic text-ink-mute text-sm">× {a.careerLine.count}, in {a.careerLine.title}</span>
+                  “{a.careerLine.line}” <span className="not-italic text-ink-mute text-sm">× {a.careerLine.count}, in {a.careerLine.title}</span>
                 </blockquote>
               )}
             </figure>
@@ -288,7 +283,7 @@ function Result({ summary, built, ref }: { summary: WrappedSummary; built: strin
 
       {/* 03 · post it */}
       <div className="mt-16 sm:mt-24">
-        <StepHead n="03" id="step-three" title="Post it" note="Story size for Instagram and TikTok, square for the feed." />
+        <StepHead n="03" id="step-three" title="Post it" />
         <div className="mt-8 grid gap-10 lg:grid-cols-[auto_1fr] items-start">
           <div className="flex gap-4 justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -299,16 +294,8 @@ function Result({ summary, built, ref }: { summary: WrappedSummary; built: strin
               className="w-40 sm:w-52 self-start border border-rule-strong shadow-[0_24px_48px_-28px_rgba(26,22,20,0.5)]" />
           </div>
           <div className="lg:pt-6">
-            <p className="display text-3xl leading-tight">Your card is ready.</p>
-            <p className="mt-2 text-ink-soft max-w-md">
-              Get the card to save it at story or post size, or send the link: it opens on this page with your five
-              already read.
-            </p>
-            <ShareBar className="mt-6" withCard align="start" what="wrapped" path={wrappedPath(built)} text={shareText}
+            <ShareBar withCard align="start" what="wrapped" path={wrappedPath(built)} text={shareText}
               cardPath={`/card/wrapped?${cardQuery}`} />
-            <p className="mt-6 text-xs text-ink-mute">
-              Figures read each artist's catalogue on LyricStats. <Link href="/methodology" className="reading-link">How we count</Link>.
-            </p>
           </div>
         </div>
       </div>

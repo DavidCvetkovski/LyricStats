@@ -208,7 +208,6 @@ function ArtistPageInner() {
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10 pb-16 sm:pb-20">
       <header className="border-b border-rule-strong pb-6 sm:pb-8">
-        <p className="smallcaps mb-2">The Artist — a whole catalogue at once</p>
         <h1
           className="display text-ink"
           style={{ fontSize: "clamp(2.25rem, 8vw, 4rem)" }}
@@ -216,9 +215,7 @@ function ArtistPageInner() {
           A career, in figures.
         </h1>
         <p className="mt-3 font-serif italic text-lg sm:text-xl text-ink-soft max-w-2xl">
-          Name an artist and we read their whole catalogue as one text: how many words they
-          use, how varied those words are, how much of it is chorus, and the words they keep
-          coming back to.
+          Name an artist. We read every song they’ve recorded.
         </p>
       </header>
 
@@ -329,7 +326,7 @@ function ArtistStarters() {
   return (
     <>
       <section className="mt-14 sm:mt-20" aria-labelledby="artist-starters">
-        <p id="artist-starters" className="smallcaps mb-5">Or start with one of these</p>
+        <h2 id="artist-starters" className="sr-only">Start with</h2>
         <div className="grid gap-x-8 gap-y-6 sm:grid-cols-3">
           {STARTERS.map(([artist, note]) => (
             <Link
@@ -338,7 +335,6 @@ function ArtistStarters() {
               prefetch={false}
               className="group border-t border-rule-strong pt-4 hover:text-accent transition-colors"
             >
-              <span className="smallcaps block mb-2">The artist</span>
               <span className="display text-3xl block">{artist} →</span>
               <span className="mt-2 block text-[0.85rem] italic text-ink-mute group-hover:text-ink-soft">
                 {note}
@@ -351,7 +347,7 @@ function ArtistStarters() {
       <aside className="mt-14 sm:mt-20 border-4 border-double border-rule-strong p-5 sm:p-7">
         <Link href="/wrapped" prefetch={false} className="group flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
           <span>
-            <span className="smallcaps text-accent block mb-1">New · Lyric Wrapped 2026</span>
+            <span className="smallcaps text-accent block mb-1">Lyric Wrapped 2026</span>
             <span className="display text-2xl sm:text-3xl block group-hover:text-accent transition-colors">
               Your recap counted minutes. Count the words.
             </span>
@@ -366,7 +362,7 @@ function ArtistStarters() {
           prefetch={false}
           className="group flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
         >
-          <span className="smallcaps shrink-0">From the journal · Issue {latestIssue.id}</span>
+          <span className="smallcaps shrink-0">Issue {latestIssue.id}</span>
           <span className="font-serif text-xl sm:text-2xl leading-snug group-hover:text-accent transition-colors">
             {latestIssue.title} <span aria-hidden="true">→</span>
           </span>
@@ -715,7 +711,7 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
         )}
       </section>
       )}
-      <MusicLinks artist={data.name} className="mt-12 text-center text-lg" />
+      <MusicLinks artist={data.name} className="mt-12 justify-center" />
       <AdSlot slot="artist-foot" />
       <SupportBox />
     </article>

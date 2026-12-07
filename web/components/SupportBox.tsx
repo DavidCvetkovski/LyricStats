@@ -20,8 +20,7 @@ export function SupportBox() {
       {newsletter && (
         <div>
           <p id="support-heading" className="smallcaps text-accent mb-2">The journal, by post</p>
-          <p className="display text-2xl sm:text-3xl leading-tight">Four issues a year, written from the numbers.</p>
-          <p className="mt-2 text-ink-soft">The next one reads the artists you keep looking up. No spam, one click to leave.</p>
+          <p className="display text-2xl sm:text-3xl leading-tight">Four issues a year.</p>
           {state === "sent" ? (
             <p className="mt-5 font-serif italic text-lg">Thank you. Check your inbox to confirm.</p>
           ) : money.newsletterAction ? (
@@ -39,7 +38,7 @@ export function SupportBox() {
       {support && (
         <div className="sm:border-l sm:border-rule sm:pl-8">
           <p className="smallcaps mb-2">Keep it independent</p>
-          <p className="text-ink-soft">No paywall, no account. If a reading made you look twice, you can buy the next one a coffee.</p>
+          <p className="text-ink-soft">No paywall. Buy the next reading a coffee.</p>
           {money.supportUrl ? (
             <a href={money.supportUrl} target="_blank" rel="noopener noreferrer"
               onClick={() => track("support_click", {})} className="pill mt-5 inline-flex">Support LyricStats ☕</a>
@@ -56,7 +55,7 @@ function PreviewNote({ what, env }: { what: string; env: string }) {
   return (
     <p className="mt-5 border border-dashed border-rule-strong px-4 py-3 text-sm text-ink-mute">
       <span className="smallcaps text-accent">Preview only · </span>
-      {what} isn't connected yet. Set <code className="font-mono text-[0.8rem]">{env}</code> on Vercel and it goes live; until then this box is hidden on the real site.
+      {what}: set <code className="font-mono text-[0.8rem]">{env}</code> on Vercel. Hidden on the live site until then.
     </p>
   );
 }

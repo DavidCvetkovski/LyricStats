@@ -7,7 +7,7 @@ export default function SongError({ reset }: { error: Error; reset: () => void }
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10 pb-20">
       <p className="smallcaps">
         <Link href="/song" className="hover:text-accent transition-colors">
-          Section II — On a Song
+          ← Songs
         </Link>
       </p>
       <section role="alert" className="mt-12 mx-auto max-w-2xl border-l-2 border-accent pl-5 sm:pl-6">

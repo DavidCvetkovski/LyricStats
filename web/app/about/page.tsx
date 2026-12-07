@@ -13,8 +13,7 @@ const REPO = "https://github.com/DavidCvetkovski/LyricStats";
 export default function About() {
   return (
     <article className="mx-auto max-w-3xl px-4 sm:px-6 py-10 sm:py-14">
-      <p className="smallcaps text-accent">About</p>
-      <h1 className="display mt-2" style={{ fontSize: "clamp(2.25rem, 7vw, 3.5rem)" }}>Music, read closely.</h1>
+      <h1 className="display" style={{ fontSize: "clamp(2.25rem, 7vw, 3.5rem)" }}>Music, read closely.</h1>
       <p className="mt-4 font-serif italic text-xl text-ink-soft">
         LyricStats reads lyrics as text: it counts words, lines and repeats, and nothing else. A number here is a
         description, never a verdict on quality.

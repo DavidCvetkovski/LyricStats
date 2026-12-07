@@ -5,12 +5,11 @@ export function Colophon() {
   return (
     <footer className="publication-footer">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="colophon-rule"><span>The colophon</span><span aria-hidden="true">❦</span></div>
+        <div className="colophon-rule"><span></span><span aria-hidden="true">❦</span></div>
         <div className="colophon-grid">
           <div className="colophon-imprint">
             <Link href="/" className="display text-[2.65rem]">LyricStats</Link>
             <p className="colophon-byline">An independent project by<br/><span translate="no">David Cvetkovski</span></p>
-            <p className="colophon-description">A closer look at the words <br/>behind the music.</p>
           </div>
           <nav aria-label="Journal archive" className="colophon-issues">
             <Link href="/issues" className="colophon-label">The journal <span aria-hidden="true">↗</span></Link>
@@ -26,7 +25,6 @@ export function Colophon() {
             <Link href="/about" prefetch={false}>About &amp; support <span aria-hidden="true">↗</span></Link>
           </nav>
         </div>
-        <div className="colophon-bottom"><p>Words, lines, repetitions. Always room for another listen.</p><p>Set in Fraunces &amp; Inter.</p></div>
       </div>
     </footer>
   );

@@ -72,11 +72,6 @@ export function SignatureWords({
               </figcaption>
             </figure>
           )}
-          <p className="mt-7 max-w-xl text-sm leading-relaxed text-ink-mute">
-            Words {by} keeps coming back to that most other {language ? `${language}-singing ` : ""}artists
-            rarely use, most distinctive first. Each counts the songs it appears in, so one chorus can’t
-            carry a word onto the list.
-          </p>
         </div>
         {rest.length > 0 && (
           <div>

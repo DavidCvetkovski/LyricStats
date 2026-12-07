@@ -475,13 +475,12 @@ export function ArtistStory({ artistName, stats, signature = null, withSignature
   if (!withSignatureBox) {
     return (
       <section className="mt-14 sm:mt-20 mb-16 sm:mb-20" aria-label="In figures">
-        <p className="smallcaps mb-5">In figures</p>
         <h3 className="font-serif italic text-2xl sm:text-3xl lg:text-4xl text-ink leading-snug max-w-4xl">
           <HighlightedText text={statSentence(top3[0], titleCase(artistName))} isHero />
         </h3>
         <div className="mt-10 grid gap-12 md:grid-cols-3 md:gap-10 border-t border-rule-strong pt-8">
           {top3.map((stat, i) => (
-            <CompactFigure key={stat.def.key} stat={stat} index={i} withSentence={i > 0} />
+            <CompactFigure key={stat.def.key} stat={stat} index={i} withSentence={false} />
           ))}
         </div>
       </section>

@@ -4,7 +4,7 @@ import { Count, Reveal } from "@/components/EditorialMotion";
 import { WordTable } from "@/components/WordTable";
 import { vocabulary } from "@/lib/filler";
 import type { SongPayload } from "@/lib/types";
-import { artistName, bigNumber, mmss, pct } from "@/lib/format";
+import { artistName, mmss, pct } from "@/lib/format";
 import { ArchiveRulers, RULERS, phrase } from "./ArchiveRulers";
 import { CatalogueStrips, standing } from "./CatalogueStrips";
 import { Clock } from "./Clock";
@@ -17,11 +17,6 @@ import { ShareBar } from "@/components/ShareBar";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
-const SOURCE_NAMES: Partial<Record<SongPayload["source"], string>> = {
-  genius: "the Genius",
-  lrclib: "the LRCLIB",
-  ovh: "the lyrics.ovh",
-};
 
 /** The archive headline, per measure: [above the middle, below the middle]. */
 const ARCHIVE_LEADS: Record<string, [string, string]> = {
@@ -35,12 +30,6 @@ const ARCHIVE_LEADS: Record<string, [string, string]> = {
   drops: ["It sings its own title more than {p}% of the songs", "It sings its own title less than {p}% of the songs"],
 };
 
-/** "lines 18, 24, 31, 37 and 42" */
-function lineList(at: number[]): string {
-  const n = at.map((i) => i + 1);
-  if (n.length === 1) return `line ${n[0]}`;
-  return `lines ${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
-}
 
 /**
  * A first word timed past the middle of the song is a synced-lyrics file
@@ -85,14 +74,7 @@ export function SongReading({ song: given }: { song: SongPayload }) {
 
   return (
     <article className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10 pb-16 sm:pb-20">
-      <p className="smallcaps">
-        <Link href="/song" className="hover:text-accent transition-colors">
-          Section II — On a Song
-        </Link>
-      </p>
-
-      <header className="rise mt-10 sm:mt-14 border-b border-rule-strong pb-10 sm:pb-12 text-center">
-        <p className="smallcaps text-accent mb-5">A close reading</p>
+      <header className="rise mt-6 sm:mt-10 border-b border-rule-strong pb-10 sm:pb-12 text-center">
         <h1
           translate="no"
           className="display text-ink mx-auto break-words"
@@ -153,7 +135,7 @@ export function SongReading({ song: given }: { song: SongPayload }) {
       )}
 
       {!full && <NoText song={song} />}
-      {!full && <MusicLinks artist={artistName(song.artist)} title={song.title} showArtist className="mt-8 text-lg text-center" />}
+      {!full && <MusicLinks artist={artistName(song.artist)} title={song.title} showArtist className="mt-8 justify-center" />}
 
       {full && (
         <section id="text" className="scroll-mt-8 border-b border-rule-strong py-12 sm:py-16">
@@ -161,7 +143,6 @@ export function SongReading({ song: given }: { song: SongPayload }) {
             <Reveal>
               {first && (
                 <div>
-                  <p className="smallcaps mb-4">The lead</p>
                   <p className="figure text-ink break-words" style={{ fontSize: "clamp(4.5rem, 12vw, 8rem)" }}>
                     {first.figure}
                   </p>
@@ -181,11 +162,7 @@ export function SongReading({ song: given }: { song: SongPayload }) {
             </Reveal>
             <TextSheet song={song} />
           </div>
-          <p className="mt-8 text-[0.78rem] italic text-ink-mute">
-            Read from {SOURCE_NAMES[song.source] ?? "the stored"} text. Another transcription would change the
-            count a little; the shape would hold.
-          </p>
-          <MusicLinks artist={artistName(song.artist)} title={song.title} showArtist className="mt-6 text-lg" />
+          <MusicLinks artist={artistName(song.artist)} title={song.title} showArtist className="mt-8" />
         </section>
       )}
 
@@ -207,11 +184,6 @@ export function SongReading({ song: given }: { song: SongPayload }) {
                     </span>
                     <span className="font-serif italic text-xl text-ink-soft">times, word for word</span>
                   </p>
-                  <p className="mt-4 max-w-md text-sm leading-relaxed text-ink-mute">
-                    It lands at {lineList(r.top_line_at ?? [])}. {pct(r.rep)} of the lines repeat one already
-                    sung
-                    {r.hook ? `, and ${pct(r.hook)} belong to lines sung three times or more` : ""}.
-                  </p>
                 </>
               ) : (
                 <>
@@ -231,11 +203,6 @@ export function SongReading({ song: given }: { song: SongPayload }) {
                       <Count value={r.line_count ?? 0} />
                     </span>
                     <span className="font-serif italic text-xl text-ink-soft">lines, start to finish</span>
-                  </p>
-                  <p className="mt-4 max-w-md text-sm leading-relaxed text-ink-mute">
-                    {r.rep === 0
-                      ? "Every line is its own. Nothing here is a chorus in the usual sense."
-                      : `${pct(r.rep)} of the lines repeat one already sung, but no line is sung more than twice.`}
                   </p>
                 </>
               )}
@@ -277,9 +244,6 @@ export function SongReading({ song: given }: { song: SongPayload }) {
           <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
             <div>
               <WordTable title="Most-used words" rows={vocabulary(song.stats.top_words_no_stop)} />
-              <p className="mt-3 text-[0.78rem] italic text-ink-mute">
-                Grammar and ad-libs set aside. The rule beneath each word is its share of the most-used.
-              </p>
             </div>
             <div className="space-y-8">
               <div>
@@ -313,13 +277,8 @@ export function SongReading({ song: given }: { song: SongPayload }) {
               <h2 className="font-serif italic text-3xl sm:text-4xl leading-snug">
                 {catalogueHeadline(song, by)}
               </h2>
-              <p className="mt-6 max-w-md text-sm leading-relaxed text-ink-mute">
-                Every mark is one of {by}’s {song.catalogue.songs.toLocaleString()} songs, placed by its
-                figure. The rule is the catalogue’s median; the oxblood mark is this song.
-                {!song.catalogue.in_catalogue ? " This song itself is not in the catalogue, so it stands beside it." : ""}
-              </p>
               <Link href={artistHref} className="pill pill-ghost mt-8" prefetch={false}>
-                Read the whole catalogue →
+                All {by} songs →
               </Link>
             </div>
             <CatalogueStrips catalogue={song.catalogue} />
@@ -332,10 +291,7 @@ export function SongReading({ song: given }: { song: SongPayload }) {
           <h2 className="font-serif italic text-3xl sm:text-4xl leading-snug max-w-3xl">
             {archiveHeadline(song)}
           </h2>
-          <p className="mt-4 mb-10 max-w-2xl text-sm leading-relaxed text-ink-mute">
-            Each ruler runs from the smallest song in the archive to the largest; the mark is where this
-            one falls. The archive is {bigNumber(song.archive_songs)} songs, read the same way.
-          </p>
+          <div className="mt-10" />
           <ArchiveRulers song={song} />
         </Beat>
       )}
@@ -505,14 +461,9 @@ function NoText({ song }: { song: SongPayload }) {
   return (
     <section className="border-b border-rule-strong py-12 sm:py-16">
       <Reveal>
-        <p className="smallcaps mb-6">The text</p>
         <h2 className="font-serif italic text-3xl sm:text-4xl leading-snug max-w-3xl">
           We know this song from the catalogue, <em className="not-italic text-accent">not from its words.</em>
         </h2>
-        <p className="mt-5 max-w-2xl font-serif text-lg text-ink-soft">
-          None of our sources has the text under this artist and title, so the reading below is what
-          the catalogue remembers: the counts, without the lines.
-        </p>
         {r && (
           <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-4">
             <Fig label="Words" value={r.wc.toLocaleString()} />

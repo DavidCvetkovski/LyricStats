@@ -73,14 +73,10 @@ export default function IssuesPage() {
         <p className="smallcaps">The LyricStats Review</p>
         <div className="mt-5 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <h1 className="display text-[clamp(3.5rem,9vw,6.5rem)]">The issues<span className="text-accent">.</span></h1>
-          <p className="max-w-[23rem] font-serif text-lg italic leading-relaxed text-ink-soft sm:pb-1 sm:text-xl">Music, read a little closer.<br/>Every edition, from the beginning.</p>
         </div>
       </header>
 
-      <div className="flex items-baseline justify-between py-5 text-[.65rem] uppercase tracking-[.16em] text-ink-mute">
-        <p>{issues.length} issues · 2026</p>
-        <p>Newest first</p>
-      </div>
+      <div className="py-5" />
 
       <ol className="grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-2 lg:gap-x-16">
         {issues.map((issue) => (

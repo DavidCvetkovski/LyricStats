@@ -186,7 +186,7 @@ export function TextSheet({ song }: { song: SongPayload }) {
   return (
     <div className={`song-sheet ${open ? "is-open" : ""}`}>
       <div className="flex items-baseline justify-between gap-4 border-b border-rule-strong pb-3">
-        <p className="smallcaps">The text{marked && times ? " · on the clock" : ""}</p>
+        <p className="smallcaps">The text</p>
         <p className="smallcaps">{lineCount} lines</p>
       </div>
 
@@ -218,13 +218,6 @@ export function TextSheet({ song }: { song: SongPayload }) {
         )}
       </div>
 
-      {marked && (
-        <p className="mt-5 text-[0.78rem] italic text-ink-mute">
-          {hooks.size ? "Ruled in the margin: the line that comes back. " : ""}
-          {drops.size ? "In oxblood: the title, where it is sung. " : ""}
-          {times ? "The minutes in the margin are from the timed transcription." : ""}
-        </p>
-      )}
     </div>
   );
 }

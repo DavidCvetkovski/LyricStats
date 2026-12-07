@@ -71,14 +71,9 @@ export function SongSearch() {
   return (
     <div>
       <header className="border-b border-rule-strong pb-6 sm:pb-8">
-        <p className="smallcaps mb-2">Section II — On a Song</p>
         <h2 className="display text-ink" style={{ fontSize: "clamp(2.25rem, 8vw, 4rem)" }}>
           One song, read closely.
         </h2>
-        <p className="mt-3 font-serif italic text-lg sm:text-xl text-ink-soft max-w-2xl">
-          Name the artist and the song. We set the words in type, count them, time the lines,
-          and mark what comes back.
-        </p>
       </header>
 
       <form onSubmit={onSubmit} className="mt-8 sm:mt-10 grid gap-6 sm:gap-8 sm:grid-cols-2">
