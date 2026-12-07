@@ -105,7 +105,7 @@ export function SongReading({ song: given }: { song: SongPayload }) {
               {r.line_count ? ` · ${r.line_count} lines` : ""}
               {r.duration ? ` · ${mmss(r.duration)}` : ""}
             </span>
-            <span aria-hidden className="text-rule-strong">·</span>
+            <span aria-hidden className="hidden sm:inline text-rule-strong">·</span>
             <ShareBar
               what="song"
               path={songPath(song.artist, song.title)}
