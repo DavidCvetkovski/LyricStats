@@ -335,8 +335,7 @@ function Ruler({ stat, revealed }: { stat: RankedStat; revealed: boolean }) {
           {ordinal(rank)}
         </span>
         <div
-          className="absolute left-0 top-6 h-px bg-rule-strong transition-all duration-700 ease-out"
-          style={{ width: revealed ? "100%" : "0%" }}
+          className="absolute left-0 right-0 top-6 h-px bg-rule-strong"
         />
         <div className="absolute top-[1.3rem] w-px h-3 bg-ink-mute" style={{ left: "50%" }} />
         <div
@@ -421,6 +420,27 @@ function StatCard({ stat, index, isHero, artistName, align = "left", aside }: Ca
   );
 }
 
+/** One figure in the band: value, what it measures, the rule, the comparison. */
+function CompactFigure({ stat, index }: { stat: RankedStat; index: number }) {
+  const { ref, revealed } = useScrollReveal(0.25);
+  const label = typeof stat.def.label === "function" ? stat.def.label(stat.isHigh) : stat.def.label;
+  return (
+    <div ref={ref}>
+      <p className="smallcaps text-ink-mute mb-3">
+        {ROMAN[index]}. {label}
+      </p>
+      <div className="figure text-ink" style={{ fontSize: "clamp(3rem, 7vw, 4.5rem)", lineHeight: 1 }}>
+        {stat.def.format(stat.value)}
+      </div>
+      <p className="font-serif italic text-lg text-ink-soft mt-2">{stat.def.unit}</p>
+      <Ruler stat={stat} revealed={revealed} />
+      <p className="font-serif text-base text-ink-soft mt-4">
+        <HighlightedText text={statSentence(stat)} />
+      </p>
+    </div>
+  );
+}
+
 // ── Main component ───────────────────────────────────────────────────────────
 
 type Props = {
@@ -447,6 +467,24 @@ export function ArtistStory({ artistName, stats, signature = null, withSignature
   // Artists imported without corpus percentiles (the Genius seeds) get the
   // figures without the "than X% of artists" claims.
   if (top3.length < 3) return <PlainStory artistName={artistName} stats={stats} aside={aside} />;
+
+  // With the signature words leading the page, the figures follow as one
+  // band: the strongest claim as a sentence, then three figures side by side.
+  if (!withSignatureBox) {
+    return (
+      <section className="mt-14 sm:mt-20 mb-16 sm:mb-20" aria-label="In figures">
+        <p className="smallcaps mb-5">In figures</p>
+        <h3 className="font-serif italic text-2xl sm:text-3xl lg:text-4xl text-ink leading-snug max-w-4xl">
+          <HighlightedText text={statSentence(top3[0], titleCase(artistName))} isHero />
+        </h3>
+        <div className="mt-10 grid gap-12 md:grid-cols-3 md:gap-10 border-t border-rule-strong pt-8">
+          {top3.map((stat, i) => (
+            <CompactFigure key={stat.def.key} stat={stat} index={i} />
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div className="mt-16 mb-20 divide-y divide-rule">
