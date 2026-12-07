@@ -486,7 +486,7 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
 
   return (
     <article ref={containerRef} className="mt-16 rise">
-      <header className="text-center border-b border-rule-strong pb-12">
+      <header className="relative z-40 text-center border-b border-rule-strong pb-12">
 
         <h1
           className="display text-ink"

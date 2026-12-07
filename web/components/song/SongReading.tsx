@@ -74,7 +74,7 @@ export function SongReading({ song: given }: { song: SongPayload }) {
 
   return (
     <article className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10 pb-16 sm:pb-20">
-      <header className="rise mt-6 sm:mt-10 border-b border-rule-strong pb-10 sm:pb-12 text-center">
+      <header className="rise relative z-40 mt-6 sm:mt-10 border-b border-rule-strong pb-10 sm:pb-12 text-center">
         <h1
           translate="no"
           className="display text-ink mx-auto break-words"
