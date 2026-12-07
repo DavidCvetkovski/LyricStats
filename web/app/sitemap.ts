@@ -26,12 +26,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
-    {
-      url: `${SITE_URL}/artist`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
     // The readings the song page opens with.
     ...["michael-jackson/thriller", "queen/bohemian-rhapsody", "kendrick-lamar/humble"].map(
       (path) => ({

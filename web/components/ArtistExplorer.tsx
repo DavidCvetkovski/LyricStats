@@ -24,9 +24,14 @@ import { ArtistAutocomplete } from "@/components/ArtistAutocomplete";
 import { MusicLinks } from "@/components/MusicLinks";
 import { SignatureWords } from "@/components/SignatureWords";
 import { vocabulary } from "@/lib/filler";
-import { songPath } from "@/lib/slug";
+import { artistPath, songPath } from "@/lib/slug";
+import { latestIssue } from "@/lib/issues";
 
-export default function ArtistPage() {
+/**
+ * The artist explorer: the site's front page. Search state lives in the
+ * query string (`/?name=…`), so a result can be linked and shared.
+ */
+export function ArtistExplorer() {
   return (
     <Suspense fallback={null}>
       <ArtistPageInner />
@@ -180,8 +185,7 @@ function ArtistPageInner() {
       // Mark this key as handled so the URL change below doesn't double-run,
       // then kick the search off directly (don't depend on param reactivity).
       lastKey.current = `${n}|${min}|${shuffle}`;
-      const q = new URLSearchParams({ name: n }).toString();
-      window.history.pushState(null, "", `/artist?${q}`);
+      window.history.pushState(null, "", artistPath(n));
       run(n, min, shuffle);
     },
     [min, run],
@@ -195,14 +199,18 @@ function ArtistPageInner() {
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10 pb-16 sm:pb-20">
       <header className="border-b border-rule-strong pb-6 sm:pb-8">
-        <p className="smallcaps mb-2">Section III — The Artist</p>
-        <h2
+        <p className="smallcaps mb-2">The Artist — a whole catalogue at once</p>
+        <h1
           className="display text-ink"
           style={{ fontSize: "clamp(2.25rem, 8vw, 4rem)" }}
         >
           A career, in figures.
-        </h2>
-
+        </h1>
+        <p className="mt-3 font-serif italic text-lg sm:text-xl text-ink-soft max-w-2xl">
+          Name an artist and we read their whole catalogue as one text: how many words they
+          use, how varied those words are, how much of it is chorus, and the words they keep
+          coming back to.
+        </p>
       </header>
 
       <form
@@ -264,9 +272,7 @@ function ArtistPageInner() {
               setSuggestion(null);
               const shuffle = "";
               lastKey.current = `${suggestion}|${min}|${shuffle}`;
-              window.history.pushState(null, "",
-                `/artist?${new URLSearchParams({ name: suggestion }).toString()}`,
-              );
+              window.history.pushState(null, "", artistPath(suggestion));
               run(suggestion, min, shuffle);
             }}
             className="italic text-accent underline decoration-rule-strong underline-offset-4 hover:decoration-accent"
@@ -282,7 +288,57 @@ function ArtistPageInner() {
       )}
 
       {data && !loading && <ArtistView data={data} />}
+
+      {!data && !loading && !error && !suggestion && (
+        <ArtistStarters />
+      )}
     </div>
+  );
+}
+
+/** Three catalogues to start from when the page opens empty. */
+const STARTERS: [string, string][] = [
+  ["Kendrick Lamar", "The catalogue behind HUMBLE."],
+  ["Queen", "The catalogue behind Bohemian Rhapsody"],
+  ["Buba Corelli", "One of the Monsters of Sarajevo, Issue 01"],
+];
+
+function ArtistStarters() {
+  return (
+    <>
+      <section className="mt-14 sm:mt-20" aria-labelledby="artist-starters">
+        <p id="artist-starters" className="smallcaps mb-5">Or start with one of these</p>
+        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-3">
+          {STARTERS.map(([artist, note]) => (
+            <Link
+              key={artist}
+              href={artistPath(artist)}
+              prefetch={false}
+              className="group border-t border-rule-strong pt-4 hover:text-accent transition-colors"
+            >
+              <span className="smallcaps block mb-2">The artist</span>
+              <span className="display text-3xl block">{artist} →</span>
+              <span className="mt-2 block text-[0.85rem] italic text-ink-mute group-hover:text-ink-soft">
+                {note}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <aside className="mt-14 sm:mt-20 border-t border-b border-rule-strong py-5 sm:py-6">
+        <Link
+          href={latestIssue.href}
+          prefetch={false}
+          className="group flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
+        >
+          <span className="smallcaps shrink-0">From the journal · Issue {latestIssue.id}</span>
+          <span className="font-serif text-xl sm:text-2xl leading-snug group-hover:text-accent transition-colors">
+            {latestIssue.title} <span aria-hidden="true">→</span>
+          </span>
+        </Link>
+      </aside>
+    </>
   );
 }
 

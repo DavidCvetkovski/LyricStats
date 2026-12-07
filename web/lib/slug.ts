@@ -19,3 +19,8 @@ export function slugify(s: string): string {
 export function songPath(artist: string, title: string): string {
   return `/song/${slugify(artist)}/${slugify(title)}`;
 }
+
+/** The artist explorer, which is the front page, opened on an artist. */
+export function artistPath(name: string): string {
+  return `/?${new URLSearchParams({ name }).toString()}`;
+}

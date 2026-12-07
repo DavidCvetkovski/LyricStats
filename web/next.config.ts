@@ -21,6 +21,13 @@ const nextConfig: NextConfig = {
         destination: "https://lyricstats.dev/:path*",
         permanent: true,
       },
+      // The artist explorer moved to the front page; old links keep their
+      // query string (?name=…), which Next carries across automatically.
+      {
+        source: "/artist",
+        destination: "/",
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

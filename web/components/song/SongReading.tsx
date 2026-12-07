@@ -11,6 +11,7 @@ import { Clock } from "./Clock";
 import { HookStrip } from "./HookStrip";
 import { TextSheet } from "./TextSheet";
 import { verdict } from "./verdict";
+import { artistPath } from "@/lib/slug";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
@@ -57,7 +58,7 @@ export function SongReading({ song }: { song: SongPayload }) {
   const numeral = (id: string) => ROMAN[beats.findIndex((b) => b.id === id)] ?? "";
   const lastId = beats[beats.length - 1]?.id;
 
-  const artistHref = `/artist?${new URLSearchParams({ name: song.artist, min: "500" }).toString()}`;
+  const artistHref = artistPath(song.artist);
   const deck = verdict(song);
   const first = full ? lead(song) : null;
 
