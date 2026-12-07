@@ -1,5 +1,6 @@
 "use client";
 
+import { censor } from "@/lib/censor";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { titleCase } from "@/lib/utils";
@@ -254,7 +255,7 @@ export function SignatureBox({
       <div className="absolute inset-1 border border-dashed border-rule-strong/60 pointer-events-none" />
       <span className="smallcaps text-accent block mb-2">{signature ? "The signature" : "A recurring word"}</span>
       <div translate="no" className="notranslate font-serif italic text-4xl text-ink font-bold my-4 leading-none break-words">
-        &ldquo;{word}&rdquo;
+        &ldquo;{censor(word)}&rdquo;
       </div>
       {signature ? (
         <p className="font-serif text-sm text-ink-soft leading-normal">
@@ -271,7 +272,7 @@ export function SignatureBox({
       {signature?.quote && (
         <div className="mt-5 text-left border-l-2 border-accent/40 pl-4">
           <p translate="no" className="notranslate font-serif italic text-sm text-ink leading-relaxed mb-2">
-            &ldquo;{signature.quote.line}&rdquo;
+            &ldquo;{censor(signature.quote.line).replace(/^./, (c) => c.toUpperCase())}&rdquo;
           </p>
           <Link
             href={songPath(artistName, signature.quote.title)}

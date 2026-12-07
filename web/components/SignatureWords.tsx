@@ -1,3 +1,4 @@
+import { censor } from "@/lib/censor";
 import type { Signature } from "@/lib/types";
 
 const LANGUAGES: Record<string, string> = {
@@ -54,7 +55,7 @@ export function SignatureWords({
             className="notranslate display italic text-accent leading-none break-words"
             style={{ fontSize: "clamp(3.5rem, 12vw, 7.5rem)" }}
           >
-            {lead[0]}
+            {censor(lead[0])}
           </p>
           <p className="mt-5 font-serif text-xl sm:text-2xl text-ink-soft">
             in <b className="font-medium text-ink">{lead[1]}</b> of {songCount} songs,{" "}
@@ -63,7 +64,7 @@ export function SignatureWords({
           {quote && (
             <figure className="mt-7 max-w-xl border-l-2 border-accent/50 pl-5">
               <blockquote translate="no" className="notranslate font-serif italic text-xl sm:text-2xl text-ink leading-snug">
-                “{quote.line}”
+                “{censor(quote.line).replace(/^./, (c) => c.toUpperCase())}”
               </blockquote>
               <figcaption className="mt-2 smallcaps">
                 {quote.title}
@@ -85,7 +86,7 @@ export function SignatureWords({
                 <li key={word} className="flex items-baseline gap-3 border-b border-rule py-3">
                   <span className="figure text-sm tabular-nums text-ink-mute w-6">{String(i + 2).padStart(2, "0")}</span>
                   <span translate="no" className="notranslate font-serif text-2xl text-ink leading-tight break-words min-w-0 flex-1">
-                    {word}
+                    {censor(word)}
                   </span>
                   <span className="text-sm text-ink-mute tabular-nums whitespace-nowrap">
                     {songs} {songs === 1 ? "song" : "songs"}
