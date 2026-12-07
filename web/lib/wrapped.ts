@@ -30,6 +30,11 @@ export type WrappedArtist = {
   variety: number;
   repetition: number;
   word: string | null;
+  /** Songs the signature word appears in. */
+  wordSongs: number | null;
+  wpm: number | null;
+  questions: number | null;
+  careerLine: { line: string; count: number; title: string } | null;
 };
 
 export type WrappedSummary = {
@@ -39,11 +44,14 @@ export type WrappedSummary = {
   wordiest: WrappedArtist;
   mostVaried: WrappedArtist;
   mostRepetitive: WrappedArtist;
+  fastest: WrappedArtist | null;
+  mostQuestions: WrappedArtist | null;
 };
 
-/** The word they say most, grammar and ad-libs set aside. */
+/** The artist's signature word (the site's headline word), else the word they say most. */
 export function signatureWord(p: ArtistPayload): string | null {
   const s = p.stats;
+  if (s.signature?.word) return s.signature.word;
   if (s.signature?.staple?.word) return s.signature.staple.word;
   const pick = vocabulary(s.top_words_no_stop ?? [])[0];
   return pick ? pick[0] : null;
@@ -59,6 +67,10 @@ export function summarise(payloads: ArtistPayload[]): WrappedSummary | null {
     variety: p.stats.avg_ttr,
     repetition: p.stats.avg_repetition_ratio,
     word: signatureWord(p),
+    wordSongs: p.stats.signature?.word ? p.stats.signature.songs : null,
+    wpm: p.stats.avg_wpm ? Math.round(p.stats.avg_wpm) : null,
+    questions: p.stats.question_share ?? null,
+    careerLine: p.stats.career_line && p.stats.career_line.count >= 3 ? p.stats.career_line : null,
   }));
   const by = (f: (a: WrappedArtist) => number) => artists.reduce((best, a) => (f(a) > f(best) ? a : best));
   return {
@@ -68,5 +80,7 @@ export function summarise(payloads: ArtistPayload[]): WrappedSummary | null {
     wordiest: by((a) => a.perSong),
     mostVaried: by((a) => a.variety),
     mostRepetitive: by((a) => a.repetition),
+    fastest: artists.some((a) => a.wpm) ? by((a) => a.wpm ?? 0) : null,
+    mostQuestions: artists.some((a) => a.questions) ? by((a) => a.questions ?? 0) : null,
   };
 }

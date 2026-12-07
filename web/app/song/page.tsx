@@ -1,166 +1,150 @@
-"use client";
-
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { ArtistAutocomplete } from "@/components/ArtistAutocomplete";
-import { TitleAutocomplete } from "@/components/TitleAutocomplete";
-import { getArtistTitles } from "@/lib/api";
-import { loadLastSong, saveLastSong } from "@/lib/lastSearch";
-import { songPath } from "@/lib/slug";
+import { SongSearch } from "@/components/SongSearch";
+import { fetchSong } from "@/lib/server";
+import { artistName, mmss, pct } from "@/lib/format";
+import { artistPath, songPath } from "@/lib/slug";
+import type { SongPayload } from "@/lib/types";
 
-/** Three readings to start from. All three sit in the catalogue with timed lines. */
-const OPENERS: [string, string, string][] = [
-  ["Michael Jackson", "Thriller", "A minute before the first word"],
-  ["Queen", "Bohemian Rhapsody", "Six minutes, hardly a line repeated"],
-  ["Kendrick Lamar", "HUMBLE.", "Two hundred words a minute"],
+// The shelf is read from the API and refreshed hourly.
+export const revalidate = 3600;
+
+/** The shelf: classics and 2026's biggest acts, each with the figure that makes it worth opening. */
+const SHELF: [string, string][] = [
+  ["Queen", "Bohemian Rhapsody"],
+  ["Michael Jackson", "Thriller"],
+  ["Kendrick Lamar", "HUMBLE."],
+  ["The Weeknd", "Blinding Lights"],
+  ["Billie Eilish", "bad guy"],
+  ["Taylor Swift", "Anti-Hero"],
+  ["Drake", "God's Plan"],
+  ["Eminem", "Lose Yourself"],
+  ["Bad Bunny", "DtMF"],
+  ["Bad Bunny", "Tití Me Preguntó"],
+  ["Sabrina Carpenter", "Espresso"],
+  ["Adele", "Hello"],
 ];
 
-export default function SongPage() {
+async function load(artist: string, title: string): Promise<SongPayload | null> {
+  try {
+    return await Promise.race([
+      fetchSong(artist, title),
+      new Promise<null>((r) => setTimeout(() => r(null), 7000)),
+    ]);
+  } catch {
+    return null;
+  }
+}
+
+/** The one thing about a song a reader would quote. */
+function hookOf(s: SongPayload): { value: string; label: string } {
+  const r = s.reading!;
+  if (r.first != null && r.first >= 20) return { value: mmss(r.first), label: "before the first word" };
+  if (r.top_line_n && r.top_line_n >= 4) return { value: `×${r.top_line_n}`, label: "one line comes back" };
+  if (r.wpm && r.wpm >= 150) return { value: String(Math.round(r.wpm)), label: "words a minute" };
+  if (r.rep <= 0.1) return { value: pct(r.rep), label: "of lines repeated" };
+  return { value: r.uniq.toLocaleString("en-GB"), label: "different words" };
+}
+
+/** Each line as a bar, as tall as its word count: the song's shape at a glance. */
+function Shape({ words }: { words: number[] }) {
+  const max = Math.max(...words, 1);
+  const w = 100 / words.length;
   return (
-    <Suspense fallback={null}>
-      <SongSearch />
-    </Suspense>
+    <svg viewBox="0 0 100 28" preserveAspectRatio="none" className="w-full h-10 text-ink-soft group-hover:text-accent transition-colors" aria-hidden="true">
+      {words.map((n, i) => (
+        <rect key={i} x={i * w + w * 0.15} width={w * 0.7} y={28 - (n / max) * 28} height={(n / max) * 28} fill="currentColor" />
+      ))}
+    </svg>
   );
 }
 
-function SongSearch() {
-  const router = useRouter();
-  const params = useSearchParams();
-  const [artist, setArtist] = useState("");
-  const [title, setTitle] = useState("");
-  const [recent, setRecent] = useState<{ artist: string; title: string } | null>(null);
-  const [titles, setTitles] = useState<string[]>([]);
-  const titlesFor = useRef("");
-  // The catalogue's own name for what was typed ("Mumford & Sons" is filed as
-  // "Mumford And Sons"): a slug of the typed name would lose the "&".
-  const resolved = useRef<{ typed: string; name: string } | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
+async function Shelf() {
+  const songs = (await Promise.all(SHELF.map(([a, t]) => load(a, t)))).filter(
+    (s): s is SongPayload => !!s && !!s.reading,
+  );
+  if (!songs.length) return null;
+  return (
+    <section className="mt-16 sm:mt-24" aria-labelledby="shelf">
+      <div className="flex items-baseline justify-between border-b border-rule-strong pb-3">
+        <h2 id="shelf" className="display text-3xl sm:text-4xl">The shelf</h2>
+        <p className="smallcaps">{songs.length} readings · open any</p>
+      </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 border-l border-rule">
+        {songs.map((s) => {
+          const r = s.reading!;
+          const h = hookOf(s);
+          return (
+            <Link key={s.slug.title} href={songPath(s.artist, s.title)} prefetch={false}
+              className="group border-r border-b border-rule p-5 sm:p-6 flex flex-col gap-4 hover:bg-paper-soft transition-colors">
+              <div>
+                <p className="smallcaps">{artistName(s.artist)}{s.year ? ` · ${s.year}` : ""}</p>
+                <p className="display text-2xl sm:text-[1.7rem] leading-tight mt-1 group-hover:text-accent transition-colors">{s.title}</p>
+              </div>
+              {r.line_words && r.line_words.length > 4 && <Shape words={r.line_words} />}
+              <div className="flex items-end justify-between gap-4 mt-auto">
+                <div>
+                  <p className="figure text-4xl leading-none text-accent">{h.value}</p>
+                  <p className="text-xs text-ink-mute mt-1">{h.label}</p>
+                </div>
+                <dl className="text-right text-xs text-ink-mute leading-relaxed">
+                  <div><dt className="inline">words </dt><dd className="inline figure text-ink">{r.wc.toLocaleString("en-GB")}</dd></div>
+                  <div><dt className="inline">distinct </dt><dd className="inline figure text-ink">{r.uniq.toLocaleString("en-GB")}</dd></div>
+                  <div><dt className="inline">repeated </dt><dd className="inline figure text-ink">{pct(r.rep)}</dd></div>
+                </dl>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-xs text-ink-mute">Bars: each line of the song, as tall as its word count.</p>
+    </section>
+  );
+}
 
-  // Old links carried the song in the query string; send them to its page.
-  useEffect(() => {
-    const a = params.get("artist")?.trim();
-    const t = params.get("title")?.trim();
-    if (a && t) {
-      router.replace(songPath(a, t));
-      return;
-    }
-    // Offered as a link below the form rather than typed into the fields,
-    // which made them look filled in (and typing appended to the old name).
-    setRecent(loadLastSong());
-  }, [params, router]);
+const READING: [string, string, string][] = [
+  ["I", "The hook", "Which line comes back, how often, and where in the song it lands."],
+  ["II", "The clock", "Words a minute, the wait for the first word, the longest silence, from timed lyrics."],
+  ["III", "The vocabulary", "Most-used words, words used once, the longest word, and how varied it all is."],
+  ["IV", "In the catalogue", "Where the song ranks against everything else the artist has recorded."],
+];
 
-  // The title field offers the artist's catalogue once we know the artist.
-  function loadTitles(name: string) {
-    const wanted = name.trim();
-    if (wanted.length < 2 || wanted.toLowerCase() === titlesFor.current) return;
-    abortRef.current?.abort();
-    const ac = new AbortController();
-    abortRef.current = ac;
-    getArtistTitles(wanted, ac.signal)
-      .then((r) => {
-        if (ac.signal.aborted) return;
-        titlesFor.current = wanted.toLowerCase();
-        resolved.current = r.titles.length ? { typed: wanted.toLowerCase(), name: r.name } : null;
-        setTitles(r.titles);
-      })
-      .catch(() => {
-        /* the field still works without suggestions */
-      });
-  }
-
-  function go(hash = "", chosen = title) {
-    const a = artist.trim();
-    const t = chosen.trim();
-    if (!a || !t) return;
-    saveLastSong({ artist: a, title: t });
-    const known = resolved.current?.typed === a.toLowerCase() ? resolved.current.name : a;
-    router.push(songPath(known, t) + hash);
-  }
-
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    go();
-  }
-
+export default function SongsLanding() {
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10 pb-16 sm:pb-20">
-      <header className="border-b border-rule-strong pb-6 sm:pb-8">
-        <p className="smallcaps mb-2">Section II — On a Song</p>
-        <h2 className="display text-ink" style={{ fontSize: "clamp(2.25rem, 8vw, 4rem)" }}>
-          One song, read closely.
-        </h2>
-        <p className="mt-3 font-serif italic text-lg sm:text-xl text-ink-soft max-w-2xl">
-          Name the artist and the song. We set the words in type, count them, time the lines,
-          and mark what comes back.
-        </p>
-      </header>
+      <Suspense fallback={null}>
+        <SongSearch />
+      </Suspense>
 
-      <form onSubmit={onSubmit} className="mt-8 sm:mt-10 grid gap-6 sm:gap-8 sm:grid-cols-2">
-        <label className="block">
-          <span className="smallcaps mb-1 block">The Artist</span>
-          <ArtistAutocomplete
-            value={artist}
-            onChange={setArtist}
-            onPick={loadTitles}
-            placeholder="Any artist"
-            autoFocus
-          />
-        </label>
-        <label className="block">
-          <span className="smallcaps mb-1 block">The Song</span>
-          <TitleAutocomplete
-            value={title}
-            onChange={setTitle}
-            onPick={(t) => go("", t)}
-            titles={titles}
-            placeholder="One of their songs"
-            onFocus={() => loadTitles(artist)}
-          />
-        </label>
-        <div className="sm:col-span-2 flex flex-wrap items-center gap-x-4 gap-y-3">
-          <button type="submit" className="pill" disabled={!artist.trim() || !title.trim()}>
-            Read it →
-          </button>
-          <button
-            type="button"
-            className="pill pill-ghost"
-            disabled={!artist.trim() || !title.trim()}
-            onClick={() => go("#text")}
-          >
-            Just the words
-          </button>
-          {recent && !artist && !title && (
-            <Link
-              href={songPath(recent.artist, recent.title)}
-              prefetch={false}
-              className="text-sm text-ink-mute hover:text-accent"
-            >
-              Last time: <span className="font-serif italic text-base text-ink underline decoration-rule-strong underline-offset-4">{recent.title}</span>
-            </Link>
-          )}
-        </div>
-      </form>
-
-      <section className="mt-14 sm:mt-20">
-        <p className="smallcaps mb-5">Or start with one of these</p>
-        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-3">
-          {OPENERS.map(([a, t, note]) => (
-            <Link
-              key={t}
-              href={songPath(a, t)}
-              prefetch={false}
-              className="group border-t border-rule-strong pt-4 hover:text-accent transition-colors"
-            >
-              <span className="smallcaps block mb-2">{a}</span>
-              <span className="display text-3xl block">{t}{"\u00a0"}→</span>
-              <span className="mt-2 block text-[0.85rem] italic text-ink-mute group-hover:text-ink-soft">
-                {note}
-              </span>
-            </Link>
+      <section className="mt-16 sm:mt-20 border-t-4 border-double border-rule-strong pt-8" aria-labelledby="what-you-get">
+        <p id="what-you-get" className="smallcaps mb-6">What a reading shows you</p>
+        <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {READING.map(([n, head, body]) => (
+            <li key={n} className="border-t border-rule-strong pt-4">
+              <span className="figure text-accent text-lg">{n}.</span>
+              <p className="display text-2xl mt-1">{head}</p>
+              <p className="mt-2 text-[0.92rem] text-ink-soft leading-relaxed">{body}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
+
+      <Suspense fallback={<p className="mt-16 smallcaps">Setting the shelf…</p>}>
+        <Shelf />
+      </Suspense>
+
+      <aside className="mt-16 sm:mt-20 grid gap-6 sm:grid-cols-2">
+        <Link href="/wrapped" prefetch={false} className="group border-4 border-double border-rule-strong p-6 hover:border-accent transition-colors">
+          <p className="smallcaps text-accent">Lyric Wrapped 2026</p>
+          <p className="display text-2xl sm:text-3xl mt-2 group-hover:text-accent transition-colors">Your top five artists, in words →</p>
+          <p className="mt-2 text-sm text-ink-soft">Who's wordiest, who repeats most, and the word each one keeps coming back to.</p>
+        </Link>
+        <Link href={artistPath("Taylor Swift")} prefetch={false} className="group border-4 border-double border-rule-strong p-6 hover:border-accent transition-colors">
+          <p className="smallcaps">The artist</p>
+          <p className="display text-2xl sm:text-3xl mt-2 group-hover:text-accent transition-colors">A whole catalogue at once →</p>
+          <p className="mt-2 text-sm text-ink-soft">Read every song an artist has recorded as one text.</p>
+        </Link>
+      </aside>
     </div>
   );
 }

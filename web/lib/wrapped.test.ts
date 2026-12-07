@@ -10,7 +10,7 @@ function artist(name: string, perSong: number, ttr: number, rep: number, staple:
       avg_ttr: ttr, avg_chorus_ratio: 0, avg_repetition_ratio: rep, top_words: [], top_words_no_stop: [],
       longest_song: {}, shortest_song: {}, richest_song: {},
       signature: { lang: "en", word: staple, songs: 1, uses: 1, share: 0, quote: null, words: [],
-        staple: { word: staple, songs: 5, uses: 9, share: 0.5 }, curated: false },
+        staple: { word: "x" + staple, songs: 5, uses: 9, share: 0.5 }, curated: false },
     },
   };
 }

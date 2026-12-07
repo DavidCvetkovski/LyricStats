@@ -11,7 +11,9 @@ import { Clock } from "./Clock";
 import { HookStrip } from "./HookStrip";
 import { TextSheet } from "./TextSheet";
 import { verdict } from "./verdict";
-import { artistPath } from "@/lib/slug";
+import { artistPath, songPath } from "@/lib/slug";
+import { MusicLinks } from "@/components/MusicLinks";
+import { ShareBar } from "@/components/ShareBar";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
@@ -140,6 +142,14 @@ export function SongReading({ song: given }: { song: SongPayload }) {
             ))}
           </nav>
         )}
+        <MusicLinks artist={artistName(song.artist)} title={song.title} showArtist />
+        <ShareBar
+          className="mt-5"
+          what="song"
+          path={songPath(song.artist, song.title)}
+          text={`${song.title} by ${artistName(song.artist)}, read line by line on LyricStats`}
+          cardPath={`/card/song?${new URLSearchParams({ artist: song.artist, title: song.title })}`}
+        />
       </header>
 
       {!full && <NoText song={song} />}

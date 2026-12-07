@@ -17,6 +17,8 @@ export const money = {
   newsletterAction: process.env.NEXT_PUBLIC_NEWSLETTER_ACTION || "",
   gaId: process.env.NEXT_PUBLIC_GA_ID || "",
   adsenseClient: process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "",
+  /** Preview builds show unconfigured partners as labelled placeholders; production hides them. */
+  isPreview: (process.env.NEXT_PUBLIC_VERCEL_ENV || "development") !== "production",
 };
 
 export type Outbound = { id: "spotify" | "apple" | "youtube" | "tickets"; label: string; href: string };
