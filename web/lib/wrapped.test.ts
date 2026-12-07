@@ -30,4 +30,14 @@ describe("lyric wrapped", () => {
     expect(s.words).toBe(8500);
     expect(s.artists[0].word).toBe("girl");
   });
+
+  it("never puts a slur or strong profanity on a card", () => {
+    const a = artist("X", 300, 0.4, 0.3, "nigga");
+    a.stats.signature!.words = [["nigga", 9, 9], ["shit", 8, 8], ["city", 7, 7]];
+    a.stats.career_line = { line: "fuck it up", count: 9, title: "T" };
+    const s = summarise([a])!;
+    expect(s.artists[0].word).toBe("city");
+    expect(s.artists[0].wordSongs).toBe(7);
+    expect(s.artists[0].careerLine).toBeNull();
+  });
 });
