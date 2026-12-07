@@ -180,10 +180,7 @@ function ArtistPageInner() {
       // Mark this key as handled so the URL change below doesn't double-run,
       // then kick the search off directly (don't depend on param reactivity).
       lastKey.current = `${n}|${min}|${shuffle}`;
-      const q = new URLSearchParams({
-        name: n,
-        min: String(min),
-      }).toString();
+      const q = new URLSearchParams({ name: n }).toString();
       window.history.pushState(null, "", `/artist?${q}`);
       run(n, min, shuffle);
     },
@@ -225,7 +222,7 @@ function ArtistPageInner() {
             autoFocus
           />
         </label>
-        <button type="submit" className="pill" disabled={loading}>
+        <button type="submit" className="pill sm:min-w-[9rem] justify-center" disabled={loading}>
           {loading ? "Filing…" : "Examine →"}
         </button>
       </form>
@@ -268,7 +265,7 @@ function ArtistPageInner() {
               const shuffle = "";
               lastKey.current = `${suggestion}|${min}|${shuffle}`;
               window.history.pushState(null, "",
-                `/artist?${new URLSearchParams({ name: suggestion, min: String(min) }).toString()}`,
+                `/artist?${new URLSearchParams({ name: suggestion }).toString()}`,
               );
               run(suggestion, min, shuffle);
             }}
@@ -306,6 +303,10 @@ function ArtistView({ data }: { data: ArtistPayload }) {
 
       if (Math.abs(distance) < 8) return;
 
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        window.scrollTo(0, targetY);
+        return;
+      }
       const duration = 1500; // Slower, more gentle duration
       let startTime: number | null = null;
 
@@ -636,7 +637,7 @@ function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div className="text-left sm:text-right min-w-[3rem] sm:min-w-[3.5rem]">
       <div className="figure text-sm sm:text-base tabular-nums">{value}</div>
-      <div className="smallcaps text-[0.62rem] sm:text-[0.65rem]">{label}</div>
+      <div className="smallcaps text-[0.62rem] sm:hidden">{label}</div>
     </div>
   );
 }

@@ -60,8 +60,8 @@ export function Masthead() {
         <nav className="masthead-nav" aria-label="Main navigation">
           {[
             {href: "/", label: "Journal", active: pathname === "/" || pathname.startsWith("/issues")},
-            {href: "/song", label: "Songs", active: pathname === "/song"},
-            {href: "/artist", label: "Artists", active: pathname === "/artist"},
+            {href: "/song", label: "Songs", active: pathname.startsWith("/song")},
+            {href: "/artist", label: "Artists", active: pathname.startsWith("/artist")},
           ].map(item => <Link key={item.href} href={item.href} prefetch={false} data-active={item.active} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link>)}
         </nav>
       </div>

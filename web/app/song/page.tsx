@@ -145,7 +145,7 @@ function SongSearch() {
               className="group border-t border-rule-strong pt-4 hover:text-accent transition-colors"
             >
               <span className="smallcaps block mb-2">{a}</span>
-              <span className="display text-3xl block">{t} →</span>
+              <span className="display text-3xl block">{t}{"\u00a0"}→</span>
               <span className="mt-2 block text-[0.85rem] italic text-ink-mute group-hover:text-ink-soft">
                 {note}
               </span>
