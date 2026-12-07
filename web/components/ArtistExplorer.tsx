@@ -526,14 +526,8 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
       </header>
 
 
-      <ArtistStory
-        artistName={data.name}
-        stats={s}
-        signature={signature}
-      />
-
       {(staples.length > 0 || signature) && (
-        <section className="mt-16 sm:mt-24 border-t border-rule-strong pt-12 sm:pt-16">
+        <section className="mt-12 sm:mt-16 pb-12 sm:pb-16 border-b border-rule-strong">
           {signature && signature.words.length > 0 && (
             <SignatureWords signature={signature} by={titleCase(data.name)} songCount={s.song_count} />
           )}
@@ -559,6 +553,14 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
           )}
         </section>
       )}
+
+
+      <ArtistStory
+        artistName={data.name}
+        stats={s}
+        signature={signature}
+        withSignatureBox={!(signature && signature.words.length > 0)}
+      />
 
       <HighlightsShowcase stats={s} artistName={data.name} />
 

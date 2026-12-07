@@ -370,11 +370,9 @@ function StatCard({ stat, index, isHero, artistName, align = "left", aside }: Ca
   const { ref, revealed } = useScrollReveal(0.25);
   const fontSize = ["clamp(4rem, 15vw, 8rem)", "clamp(3rem, 12vw, 6rem)", "clamp(2.75rem, 10vw, 5rem)"][index] ?? "clamp(2.75rem, 10vw, 5rem)";
   const label = typeof stat.def.label === "function" ? stat.def.label(stat.isHigh) : stat.def.label;
-  const fade = (delay: number) => ({
-    opacity: revealed ? 1 : 0,
-    transform: revealed ? "translateY(0)" : "translateY(10px)",
-    transitionDelay: `${delay}ms`,
-  });
+  // Figures are there from the first paint (a screenshot never catches a
+  // blank card); only the dot on the rule moves into place.
+  const fade = (delay: number) => ({ transitionDelay: `${delay}ms` });
 
   const body = (
     <div className={align === "right" ? "md:text-right" : "text-left"}>
@@ -429,12 +427,14 @@ type Props = {
   stats: ArtistStats;
   /** From the corpus pass; the box falls back to a frequency label without it. */
   signature?: Signature | null;
+  /** The signature box beside the first figure; off when the page leads with the signature words. */
+  withSignatureBox?: boolean;
 };
 
-export function ArtistStory({ artistName, stats, signature = null }: Props) {
+export function ArtistStory({ artistName, stats, signature = null, withSignatureBox = true }: Props) {
   const top3 = rankStats(stats);
   const ALIGNS: Align[] = ["left", "right", "left"];
-  const aside = (
+  const aside = withSignatureBox && (
     <SignatureBox
       signature={signature}
       fallback={recurringWord(stats)}
