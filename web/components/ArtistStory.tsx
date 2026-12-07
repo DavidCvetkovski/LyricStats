@@ -1,5 +1,6 @@
 "use client";
 
+import { censor } from "@/lib/censor";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { titleCase } from "@/lib/utils";
@@ -88,8 +89,8 @@ const STAT_REGISTRY: StatDef[] = [
     low: "leans on the hook **less** than",
     highFlourish: "built to be sung back",
     lowFlourish: "the verse does the work",
-    lowEnd: "less hook",
-    highEnd: "more hook",
+    lowEnd: "less",
+    highEnd: "more",
   },
   {
     key: "avg_rhyme",
@@ -102,8 +103,8 @@ const STAT_REGISTRY: StatDef[] = [
     low: "rhymes **less** than",
     highFlourish: "line after line finds its echo",
     lowFlourish: "words chosen for meaning over sound",
-    lowEnd: "less rhyme",
-    highEnd: "more rhyme",
+    lowEnd: "less",
+    highEnd: "more",
   },
   {
     key: "avg_repetition_ratio",
@@ -116,8 +117,8 @@ const STAT_REGISTRY: StatDef[] = [
     low: "repeats lines **less** than",
     highFlourish: "mantras, not verses",
     lowFlourish: "rarely saying the same thing twice",
-    lowEnd: "less repeated",
-    highEnd: "more repeated",
+    lowEnd: "less",
+    highEnd: "more",
   },
   {
     key: "question_share",
@@ -254,7 +255,7 @@ export function SignatureBox({
       <div className="absolute inset-1 border border-dashed border-rule-strong/60 pointer-events-none" />
       <span className="smallcaps text-accent block mb-2">{signature ? "The signature" : "A recurring word"}</span>
       <div translate="no" className="notranslate font-serif italic text-4xl text-ink font-bold my-4 leading-none break-words">
-        &ldquo;{word}&rdquo;
+        &ldquo;{censor(word)}&rdquo;
       </div>
       {signature ? (
         <p className="font-serif text-sm text-ink-soft leading-normal">
@@ -271,7 +272,7 @@ export function SignatureBox({
       {signature?.quote && (
         <div className="mt-5 text-left border-l-2 border-accent/40 pl-4">
           <p translate="no" className="notranslate font-serif italic text-sm text-ink leading-relaxed mb-2">
-            &ldquo;{signature.quote.line}&rdquo;
+            &ldquo;{censor(signature.quote.line).replace(/^./, (c) => c.toUpperCase())}&rdquo;
           </p>
           <Link
             href={songPath(artistName, signature.quote.title)}
@@ -329,18 +330,17 @@ function Ruler({ stat, revealed }: { stat: RankedStat; revealed: boolean }) {
       <div className="relative h-10" aria-hidden>
         <span
           className="absolute -top-1 smallcaps text-[0.6rem] text-accent whitespace-nowrap -translate-x-1/2 transition-all duration-1000 ease-out"
-          style={{ left: revealed ? `${at}%` : "50%", opacity: revealed ? 1 : 0 }}
+          style={{ left: `${at}%` }}
         >
           {ordinal(rank)}
         </span>
         <div
-          className="absolute left-0 top-6 h-px bg-rule-strong transition-all duration-700 ease-out"
-          style={{ width: revealed ? "100%" : "0%" }}
+          className="absolute left-0 right-0 top-6 h-px bg-rule-strong"
         />
         <div className="absolute top-[1.3rem] w-px h-3 bg-ink-mute" style={{ left: "50%" }} />
         <div
           className="absolute top-[1.05rem] h-4 w-4 -ml-2 rounded-full border-[3px] border-paper bg-accent transition-all duration-1000 ease-out"
-          style={{ left: revealed ? `${at}%` : "50%", opacity: revealed ? 1 : 0 }}
+          style={{ left: `${at}%` }}
         />
       </div>
       <figcaption className="grid grid-cols-3 text-[0.62rem] uppercase tracking-[0.14em] text-ink-mute" aria-hidden>
@@ -370,11 +370,9 @@ function StatCard({ stat, index, isHero, artistName, align = "left", aside }: Ca
   const { ref, revealed } = useScrollReveal(0.25);
   const fontSize = ["clamp(4rem, 15vw, 8rem)", "clamp(3rem, 12vw, 6rem)", "clamp(2.75rem, 10vw, 5rem)"][index] ?? "clamp(2.75rem, 10vw, 5rem)";
   const label = typeof stat.def.label === "function" ? stat.def.label(stat.isHigh) : stat.def.label;
-  const fade = (delay: number) => ({
-    opacity: revealed ? 1 : 0,
-    transform: revealed ? "translateY(0)" : "translateY(10px)",
-    transitionDelay: `${delay}ms`,
-  });
+  // Figures are there from the first paint (a screenshot never catches a
+  // blank card); only the dot on the rule moves into place.
+  const fade = (delay: number) => ({ transitionDelay: `${delay}ms` });
 
   const body = (
     <div className={align === "right" ? "md:text-right" : "text-left"}>
@@ -422,6 +420,29 @@ function StatCard({ stat, index, isHero, artistName, align = "left", aside }: Ca
   );
 }
 
+/** One figure in the band: value, what it measures, the rule, the comparison. */
+function CompactFigure({ stat, index, withSentence }: { stat: RankedStat; index: number; withSentence: boolean }) {
+  const { ref, revealed } = useScrollReveal(0.25);
+  const label = typeof stat.def.label === "function" ? stat.def.label(stat.isHigh) : stat.def.label;
+  return (
+    <div ref={ref}>
+      <p className="smallcaps text-ink-mute mb-3">
+        {ROMAN[index]}. {label}
+      </p>
+      <div className="figure text-ink" style={{ fontSize: "clamp(3rem, 7vw, 4.5rem)", lineHeight: 1 }}>
+        {stat.def.format(stat.value)}
+      </div>
+      <p className="font-serif italic text-lg text-ink-soft mt-2">{stat.def.unit}</p>
+      <Ruler stat={stat} revealed={revealed} />
+      {withSentence && (
+        <p className="font-serif text-base text-ink-soft mt-4">
+          <HighlightedText text={statSentence(stat)} />
+        </p>
+      )}
+    </div>
+  );
+}
+
 // ── Main component ───────────────────────────────────────────────────────────
 
 type Props = {
@@ -429,12 +450,14 @@ type Props = {
   stats: ArtistStats;
   /** From the corpus pass; the box falls back to a frequency label without it. */
   signature?: Signature | null;
+  /** The signature box beside the first figure; off when the page leads with the signature words. */
+  withSignatureBox?: boolean;
 };
 
-export function ArtistStory({ artistName, stats, signature = null }: Props) {
+export function ArtistStory({ artistName, stats, signature = null, withSignatureBox = true }: Props) {
   const top3 = rankStats(stats);
   const ALIGNS: Align[] = ["left", "right", "left"];
-  const aside = (
+  const aside = withSignatureBox && (
     <SignatureBox
       signature={signature}
       fallback={recurringWord(stats)}
@@ -446,6 +469,24 @@ export function ArtistStory({ artistName, stats, signature = null }: Props) {
   // Artists imported without corpus percentiles (the Genius seeds) get the
   // figures without the "than X% of artists" claims.
   if (top3.length < 3) return <PlainStory artistName={artistName} stats={stats} aside={aside} />;
+
+  // With the signature words leading the page, the figures follow as one
+  // band: the strongest claim as a sentence, then three figures side by side.
+  if (!withSignatureBox) {
+    return (
+      <section className="mt-14 sm:mt-20 mb-16 sm:mb-20" aria-label="In figures">
+        <p className="smallcaps mb-5">In figures</p>
+        <h3 className="font-serif italic text-2xl sm:text-3xl lg:text-4xl text-ink leading-snug max-w-4xl">
+          <HighlightedText text={statSentence(top3[0], titleCase(artistName))} isHero />
+        </h3>
+        <div className="mt-10 grid gap-12 md:grid-cols-3 md:gap-10 border-t border-rule-strong pt-8">
+          {top3.map((stat, i) => (
+            <CompactFigure key={stat.def.key} stat={stat} index={i} withSentence={i > 0} />
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div className="mt-16 mb-20 divide-y divide-rule">

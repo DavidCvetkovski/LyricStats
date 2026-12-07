@@ -429,6 +429,9 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
   }, [data.name, autoScroll]);
 
   const [searchQuery, setSearchQuery] = useState("");
+  // Long catalogues open at their first rows; a search or "show all" opens the rest.
+  const [showAll, setShowAll] = useState(false);
+  const CATALOGUE_ROWS = 25;
   const [sortField, setSortField] = useState<SortField>("words");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
 
@@ -526,14 +529,8 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
       </header>
 
 
-      <ArtistStory
-        artistName={data.name}
-        stats={s}
-        signature={signature}
-      />
-
       {(staples.length > 0 || signature) && (
-        <section className="mt-16 sm:mt-24 border-t border-rule-strong pt-12 sm:pt-16">
+        <section className="mt-12 sm:mt-16 pb-12 sm:pb-16 border-b border-rule-strong">
           {signature && signature.words.length > 0 && (
             <SignatureWords signature={signature} by={titleCase(data.name)} songCount={s.song_count} />
           )}
@@ -559,6 +556,14 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
           )}
         </section>
       )}
+
+
+      <ArtistStory
+        artistName={data.name}
+        stats={s}
+        signature={signature}
+        withSignatureBox={!(signature && signature.words.length > 0)}
+      />
 
       <HighlightsShowcase stats={s} artistName={data.name} />
 
@@ -665,7 +670,7 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
               No matching songs in catalogue.
             </p>
           ) : (
-            topSongs.map((song, i) => (
+            (showAll || searchQuery.trim() ? topSongs : topSongs.slice(0, CATALOGUE_ROWS)).map((song, i) => (
             <div
               key={`${song.title}#${i}`}
               className="grid grid-cols-[2rem_1fr] sm:grid-cols-[2.5rem_1fr_auto_auto_auto] gap-x-3 sm:gap-x-4 gap-y-2 items-baseline border-b border-rule py-3"
@@ -702,6 +707,13 @@ function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boo
           )))
         }
         </div>
+        {!showAll && !searchQuery.trim() && topSongs.length > CATALOGUE_ROWS && (
+          <div className="mt-6 text-center">
+            <button type="button" onClick={() => setShowAll(true)} className="pill pill-ghost">
+              Show all {topSongs.length} songs
+            </button>
+          </div>
+        )}
       </section>
       )}
       <AdSlot slot="artist-foot" />

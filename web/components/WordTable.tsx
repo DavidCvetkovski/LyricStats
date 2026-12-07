@@ -1,5 +1,6 @@
 "use client";
 
+import { censor } from "@/lib/censor";
 import { useState } from "react";
 
 type Entry = [string, number];
@@ -60,7 +61,7 @@ export function WordTable({
                   className={`font-serif text-xl ${word === motifWord ? "text-accent italic font-medium" : "text-ink"}`}
                   style={{ fontFamily: "var(--font-serif), Georgia, serif" }}
                 >
-                  {word}
+                  {censor(word)}
                 </span>
                 <span
                   aria-hidden
