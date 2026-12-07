@@ -230,7 +230,7 @@ function ArtistPageInner() {
             autoFocus
           />
         </label>
-        <button type="submit" className="pill" disabled={loading}>
+        <button type="submit" className="pill sm:min-w-[9rem] justify-center" disabled={loading}>
           {loading ? "Filing…" : "Examine →"}
         </button>
       </form>
@@ -359,6 +359,10 @@ function ArtistView({ data }: { data: ArtistPayload }) {
 
       if (Math.abs(distance) < 8) return;
 
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        window.scrollTo(0, targetY);
+        return;
+      }
       const duration = 1500; // Slower, more gentle duration
       let startTime: number | null = null;
 
@@ -689,7 +693,7 @@ function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div className="text-left sm:text-right min-w-[3rem] sm:min-w-[3.5rem]">
       <div className="figure text-sm sm:text-base tabular-nums">{value}</div>
-      <div className="smallcaps text-[0.62rem] sm:text-[0.65rem]">{label}</div>
+      <div className="smallcaps text-[0.62rem] sm:hidden">{label}</div>
     </div>
   );
 }

@@ -9,8 +9,6 @@ pages/
 streamlit_app.py
 .pytest_cache/
 .github/
-Dockerfile
-.dockerignore
 # Hide the uv/pyproject metadata so Vercel's Python builder installs the slim
 # requirements.txt (with psycopg) instead of the full local dependency set.
 pyproject.toml

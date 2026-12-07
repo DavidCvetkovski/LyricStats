@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -89,8 +90,6 @@ _NON_SONG_SUBSTR = (
 # script/interview/full-album-text that slipped the title filter.
 MAX_SONG_WORDS = 2000
 
-import re
-
 # Aggressive Junk Filters
 AGGRESSIVE_JUNK_REGEX = re.compile(
     r"(\(live\)|\[live\]|live from|\bvoice memo\b|\bcommentary\b|\btour\b|\bbehind the scenes\b|\binterview\b|\bmaking of\b|\bdemo\b|\bkaraoke\b|\btribute\b|\bprologue\b|\bpaused\b|\bpiano/vocal\b|\bchart history\b|\bforeword\b|\bperformance\b| / .* / )", 
@@ -105,7 +104,8 @@ EXCEPTION_REGEX = re.compile(
 
 def is_english_toks(cnt: Counter) -> bool:
     total = sum(cnt.values())
-    if total == 0: return False
+    if total == 0:
+        return False
     eng_markers = sum(cnt.get(w, 0) for w in ["the", "and", "to", "of", "a", "i", "you", "it", "in", "my", "is", "that"])
     return (eng_markers / total) > 0.1
 

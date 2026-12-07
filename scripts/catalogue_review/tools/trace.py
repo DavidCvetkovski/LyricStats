@@ -1,6 +1,8 @@
 """python trace.py GKEY SUBSTRING — which catalogue song holds uploads whose title contains SUBSTRING."""
-import sys, os
-sys.path.insert(0, "scripts"); sys.path.insert(0, ".")
+import sys
+import os
+sys.path.insert(0, "scripts")
+sys.path.insert(0, ".")
 os.environ.pop("DATABASE_URL", None)
 from collections import Counter
 import clean_catalogues as cc

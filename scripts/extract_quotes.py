@@ -31,25 +31,34 @@ def get_target_motif_word(stats: dict, artist_name: str) -> str | None:
     # 1. Use Mathematical Scoring: Count * Log(Ratio)
     if signature_words:
         for w, count, score in signature_words:
-            if len(w) <= 2: continue
-            if "'" in w or "’" in w: continue
-            if w in AD_LIBS or w in forbidden: continue
+            if len(w) <= 2:
+                continue
+            if "'" in w or "’" in w:
+                continue
+            if w in AD_LIBS or w in forbidden:
+                continue
             return w
     
     # 2. Fallback to Frequency if no TF-IDF signatures
     if top_words:
         for w, count in top_words:
-            if len(w) <= 2: continue
-            if "'" in w or "’" in w: continue
-            if w in AD_LIBS or w in forbidden: continue
+            if len(w) <= 2:
+                continue
+            if "'" in w or "’" in w:
+                continue
+            if w in AD_LIBS or w in forbidden:
+                continue
             return w
             
     # 3. Absolute Desperate Fallback
     if top_words:
         for w, count in top_words:
-            if len(w) <= 2: continue
-            if "'" in w or "’" in w: continue
-            if w in forbidden: continue
+            if len(w) <= 2:
+                continue
+            if "'" in w or "’" in w:
+                continue
+            if w in forbidden:
+                continue
             return w
             
     if top_words:
@@ -58,9 +67,12 @@ def get_target_motif_word(stats: dict, artist_name: str) -> str | None:
 
 def score_lyric_line(line: str, word: str) -> float:
     """Score a candidate line. Returns higher score for better quotes."""
-    if not line: return -100
-    if line.startswith("[") or line.endswith("]"): return -100
-    if line.startswith("(") and line.endswith(")"): return -100
+    if not line:
+        return -100
+    if line.startswith("[") or line.endswith("]"):
+        return -100
+    if line.startswith("(") and line.endswith(")"):
+        return -100
     
     words = line.split()
     length = len(words)
@@ -151,7 +163,8 @@ def main():
         
     tasks = []
     for agg in aggregates:
-        if not agg.stats_json: continue
+        if not agg.stats_json:
+            continue
         stats = json.loads(agg.stats_json)
         motif_word = get_target_motif_word(stats, agg.name)
         if motif_word:
@@ -188,7 +201,8 @@ def main():
     with Session(engine) as session:
         for artist_id, word, quote, title in tqdm(results, desc="Writing to DB"):
             agg = session.get(ArtistAggregate, artist_id)
-            if not agg: continue
+            if not agg:
+                continue
             
             stats = json.loads(agg.stats_json) if agg.stats_json else {}
             stats["motif_quote"] = {

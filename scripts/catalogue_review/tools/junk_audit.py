@@ -1,20 +1,27 @@
 """Song keys whose uploads the title-junk layers remove entirely (top artists LO..HI)."""
-import sys, sqlite3, re
-sys.path.insert(0, "scripts"); sys.path.insert(0, ".")
+import sys
+import sqlite3
+import re
+sys.path.insert(0, "scripts")
+sys.path.insert(0, ".")
 from collections import Counter, defaultdict
 import clean_catalogues as cc
 import import_dataset as d
 from catalogue import title_key, _alnum_squash
-top = [l.rstrip("\n").split("\t") for l in open("output/review/top.tsv")]
+top = [line.rstrip("\n").split("\t") for line in open("output/review/top.tsv")]
 lo, hi = int(sys.argv[1]), int(sys.argv[2])
 o = sqlite3.connect(f"file:{cc.OWNER_DB}?mode=ro", uri=True)
 c = cc.song_conn()
 def layer(t, wc):
     t = (t or "").lower()
-    if d._SONG_GUARD_RE.search(t): return None
-    if any(p in t for p in d._NON_SONG_SUBSTR): return "substr"
-    if d.EXCEPTION_REGEX.search(t) and not re.search(r'(Live/2011|Live 2011|New Years Day)', t, re.I): return None
-    if d.AGGRESSIVE_JUNK_REGEX.search(t): return "junkre"
+    if d._SONG_GUARD_RE.search(t):
+        return None
+    if any(p in t for p in d._NON_SONG_SUBSTR):
+        return "substr"
+    if d.EXCEPTION_REGEX.search(t) and not re.search(r'(Live/2011|Live 2011|New Years Day)', t, re.I):
+        return None
+    if d.AGGRESSIVE_JUNK_REGEX.search(t):
+        return "junkre"
     return None
 out = Counter()
 for i, g, disp, up in top[lo-1:hi]:

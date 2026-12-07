@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Count, Reveal } from "@/components/EditorialMotion";
 import { WordTable } from "@/components/WordTable";
+import { vocabulary } from "@/lib/filler";
 import type { SongPayload } from "@/lib/types";
 import { artistName, bigNumber, mmss, pct } from "@/lib/format";
 import { ArchiveRulers, RULERS, phrase } from "./ArchiveRulers";
@@ -244,9 +245,9 @@ export function SongReading({ song }: { song: SongPayload }) {
         <Beat id="words" numeral={numeral("words")} label="The vocabulary" last={lastId === "words"}>
           <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
             <div>
-              <WordTable title="Most-used words" rows={song.stats.top_words_no_stop} />
+              <WordTable title="Most-used words" rows={vocabulary(song.stats.top_words_no_stop)} />
               <p className="mt-3 text-[0.78rem] italic text-ink-mute">
-                Stopwords set aside. The bar beneath each word is its share of the most-used.
+                Grammar and ad-libs set aside. The rule beneath each word is its share of the most-used.
               </p>
             </div>
             <div className="space-y-8">
