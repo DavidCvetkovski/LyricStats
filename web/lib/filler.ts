@@ -98,6 +98,9 @@ export function isFiller(word: string): boolean {
   if (w.length < 3) return true;
   if (FILLER.has(w)) return true;
   if (AD_LIB.test(w) || VOCABLE.test(w) || INTERJECTIONS.has(w)) return true;
+  // Stretched ad-libs: "ayy", "yeahh", "ohhh" are "ay", "yeah", "oh".
+  const squeezed = w.replace(/(.)\1+$/u, "$1");
+  if (squeezed !== w && (AD_LIB.test(squeezed) || FILLER.has(squeezed))) return true;
   if (w.length >= 4 && new Set(w).size <= 2) return true;
   if (/^[\x00-\x7f]+$/.test(w) && !VOWEL.test(w)) return true;
   return false;

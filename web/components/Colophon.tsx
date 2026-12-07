@@ -21,9 +21,9 @@ export function Colophon() {
             <p className="colophon-label">Explore</p>
             <Link href="/song" prefetch={false}>Read a song <span aria-hidden="true">↗</span></Link>
             <Link href="/" prefetch={false}>Explore an artist <span aria-hidden="true">↗</span></Link>
+            <Link href="/methodology" prefetch={false}>How we count <span aria-hidden="true">↗</span></Link>
             <Link href="/wrapped" prefetch={false}>Lyric Wrapped 2026 <span aria-hidden="true">↗</span></Link>
-            <Link href="/about" prefetch={false}>How we count <span aria-hidden="true">↗</span></Link>
-            <Link href="/privacy" prefetch={false}>Privacy <span aria-hidden="true">↗</span></Link>
+            <Link href="/about" prefetch={false}>About &amp; support <span aria-hidden="true">↗</span></Link>
           </nav>
         </div>
         <div className="colophon-bottom"><p>Words, lines, repetitions. Always room for another listen.</p><p>Set in Fraunces &amp; Inter.</p></div>

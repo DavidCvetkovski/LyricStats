@@ -158,7 +158,7 @@ export function LyricWrapped({ initial }: { initial: string[] }) {
           <ShareBar className="mt-6" what="wrapped" path={wrappedPath(built)} text={shareText}
             cardPath={`/card/wrapped?${new URLSearchParams(built.map((n) => ["a", n]))}`} />
           <p className="mt-3 text-center text-xs text-ink-mute">
-            Figures read each artist's catalogue on LyricStats. <Link href="/about" className="reading-link">How we count</Link>.
+            Figures read each artist's catalogue on LyricStats. <Link href="/methodology" className="reading-link">How we count</Link>.
           </p>
           {summary.artists[0] && <MusicLinks artist={summary.artists[0].name} />}
         </section>

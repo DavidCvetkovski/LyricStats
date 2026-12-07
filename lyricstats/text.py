@@ -6,13 +6,36 @@ Unicode-safe — handles š, č, ž, đ, etc. for Bosnian/Serbian/Croatian.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
+
+
+def _combining_marks() -> str:
+    """Every combining mark (Mn, Mc, Me) as a regex class body. Python's \\w
+    leaves them out, which cut Devanagari, Bengali, Thai, … words apart at
+    each vowel sign ("अपना" came out as "अपन")."""
+    ranges: list[tuple[int, int]] = []
+    # Marks live below U+20000, bar the variation selectors at U+E0100–E01EF;
+    # scanning only those keeps the import quick on a cold serverless start.
+    for cp in [*range(0x20000), *range(0xE0100, 0xE01F0)]:
+        if unicodedata.category(chr(cp)) in ("Mn", "Mc", "Me"):
+            if ranges and ranges[-1][1] == cp - 1:
+                ranges[-1] = (ranges[-1][0], cp)
+            else:
+                ranges.append((cp, cp))
+    return "".join(
+        re.escape(chr(a)) if a == b else f"{re.escape(chr(a))}-{re.escape(chr(b))}" for a, b in ranges
+    )
+
+
+_MARKS = _combining_marks()
 
 
 # Section header like "[Chorus]", "[Verse 1]", "[Bridge: Jala Brat]"
 SECTION_RE = re.compile(r"^\s*\[([^\]]+)\]\s*$", re.MULTILINE)
-# Tokens: runs of letters (any unicode), apostrophes inside
-TOKEN_RE = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*", re.UNICODE)
+# Tokens: runs of letters (any unicode) with their combining marks, apostrophes inside
+_WORD = rf"[^\W\d_](?:[^\W\d_]|[{_MARKS}])*"
+TOKEN_RE = re.compile(rf"{_WORD}(?:['’]{_WORD})*", re.UNICODE)
 # Lines to drop entirely (Genius adds these sometimes)
 JUNK_LINE_RE = re.compile(
     r"^\s*(?:\d+ Contributors?.*|.*Lyrics$|.*Translations?.*|Embed\s*$|You might also like.*)$",

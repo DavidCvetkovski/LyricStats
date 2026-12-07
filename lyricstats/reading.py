@@ -180,7 +180,9 @@ def song_stats(
     """
     lines = [ln.strip() for ln in plain.split("\n")]
     # Section headers ("[Chorus]") are furniture, not lines that get sung.
-    lines = [ln for ln in lines if ln and not SECTION_RE.match(ln)]
+    # Nor are lines with no letters at all ("♪", "…", "x2"): they are not sung,
+    # and a run of "♪" used to come out as the song's hook.
+    lines = [ln for ln in lines if ln and not SECTION_RE.match(ln) and any(c.isalpha() for c in ln)]
     if not lines:
         return None
     toks = TOKEN_RE.findall(" ".join(lines).lower())

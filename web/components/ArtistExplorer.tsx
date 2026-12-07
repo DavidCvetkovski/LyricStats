@@ -27,6 +27,7 @@ import { SupportBox } from "@/components/SupportBox";
 import { AdSlot } from "@/components/AdSlot";
 import { track } from "@/lib/track";
 import { SignatureWords } from "@/components/SignatureWords";
+import { spreadStaples, steadySignature } from "@/lib/spread";
 import { vocabulary } from "@/lib/filler";
 import { artistPath, songPath } from "@/lib/slug";
 import { latestIssue } from "@/lib/issues";
@@ -57,6 +58,10 @@ function ArtistPageInner() {
     if (cached) return cached.key.split("|")[0];
     return "";
   });
+  const [recent, setRecent] = useState<string | null>(null);
+  // Results scroll into view only after a search the reader just made, never
+  // on arriving at a link or coming Back to the page.
+  const [scrollToResult, setScrollToResult] = useState(false);
   // Songs-count input removed — we always aggregate the whole catalogue.
   const min = 500;
   const [loading, setLoading] = useState(false);
@@ -173,11 +178,10 @@ function ArtistPageInner() {
       return;
     }
     if (lastKey.current) return;
+    // The last artist is offered as a link, not typed into the box: a field
+    // that looks filled in reads as an example, and typing appends to it.
     const last = loadLastArtist();
-    if (last) {
-      lastKey.current = `${last.name}|${last.min}|`;
-      setName(last.name);
-    }
+    if (last) setRecent(last.name);
   }, [urlName, urlMin, urlShuffle, run]);
 
   const examine = useCallback(
@@ -190,6 +194,7 @@ function ArtistPageInner() {
       // then kick the search off directly (don't depend on param reactivity).
       lastKey.current = `${n}|${min}|${shuffle}`;
       window.history.pushState(null, "", artistPath(n));
+      setScrollToResult(true);
       run(n, min, shuffle);
     },
     [min, run],
@@ -230,21 +235,34 @@ function ArtistPageInner() {
               setName(picked);
               examine(picked);
             }}
-            placeholder="Buba Corelli"
+            placeholder="Search any artist"
             autoFocus
           />
         </label>
         <button type="submit" className="pill sm:min-w-[9rem] justify-center" disabled={loading}>
-          {loading ? "Filing…" : "Examine →"}
+          {loading ? "Reading…" : "Examine →"}
         </button>
       </form>
+
+      {recent && !data && !loading && !name && (
+        <p className="mt-4 text-sm text-ink-mute">
+          Last time:{" "}
+          <button
+            type="button"
+            onClick={() => { setName(recent); examine(recent); }}
+            className="font-serif italic text-base text-ink underline decoration-rule-strong underline-offset-4 hover:text-accent hover:decoration-accent"
+          >
+            {recent}
+          </button>
+        </p>
+      )}
 
       {loading && progress && (
         <ProgressLine
           done={progress.done}
           total={progress.total}
           current={progress.current}
-          label="Filing"
+          label="Reading"
         />
       )}
 
@@ -291,7 +309,7 @@ function ArtistPageInner() {
         <ErrorNote err={error} onRetry={() => run(name, min, "")} />
       )}
 
-      {data && !loading && <ArtistView data={data} />}
+      {data && !loading && <ArtistView data={data} autoScroll={scrollToResult} />}
 
       {!data && !loading && !error && !suggestion && (
         <ArtistStarters />
@@ -361,7 +379,7 @@ function ArtistStarters() {
 type SortField = "title" | "words" | "unique" | "variety";
 type SortOrder = "asc" | "desc";
 
-function ArtistView({ data }: { data: ArtistPayload }) {
+function ArtistView({ data, autoScroll }: { data: ArtistPayload; autoScroll: boolean }) {
   const s = data.stats;
   const containerRef = useRef<HTMLElement>(null);
 
@@ -370,6 +388,7 @@ function ArtistView({ data }: { data: ArtistPayload }) {
   }, [data.name, data.source]);
 
   useEffect(() => {
+    if (!autoScroll) return;
     const timer = setTimeout(() => {
       if (!containerRef.current) return;
       const element = containerRef.current;
@@ -407,7 +426,7 @@ function ArtistView({ data }: { data: ArtistPayload }) {
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [data.name]);
+  }, [data.name, autoScroll]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [sortField, setSortField] = useState<SortField>("words");
@@ -454,12 +473,17 @@ function ArtistView({ data }: { data: ArtistPayload }) {
   const hasSections = data.has_sections ?? data.songs.some((song) => song.has_sections);
   // Dataset aggregates have no per-song catalogue to show.
   const hasCatalogue = data.songs.length > 0;
-  const signature = s.signature ?? null;
-  // The signature pass keeps the 25 words said most; older rows only have
-  // the stored top twenty, which grammar thins to a handful.
-  const staples = signature?.staples?.length
-    ? vocabulary(signature.staples.map(([word, , uses]): [string, number] => [word, uses]))
+  // A signature word in a handful of songs gives way to a steadier runner-up.
+  const steady = steadySignature(s.signature ?? null, s.song_count);
+  const signature = steady?.word ? steady : null;
+  // The signature pass keeps the 25 words said most (with how many songs say
+  // them, so one refrain can't top the list); older rows only have the stored
+  // top twenty, which grammar thins to a handful.
+  const staples = s.signature?.staples?.length
+    ? vocabulary(spreadStaples(s.signature.staples, s.song_count))
     : vocabulary(s.top_words_no_stop);
+  const topStaple = staples[0]?.[0];
+  const topStapleSongs = s.signature?.staples?.find(([w]) => w === topStaple)?.[1];
 
   return (
     <article ref={containerRef} className="mt-16 rise">
@@ -516,11 +540,12 @@ function ArtistView({ data }: { data: ArtistPayload }) {
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-20 items-start">
             {staples.length > 0 && (
               <div>
-                <WordTable title="The staples" rows={staples} motifWord={signature?.staple?.word} unit="times" />
+                <WordTable title="The staples" rows={staples} motifWord={topStaple} unit="times" />
                 <p className="mt-3 text-[0.78rem] italic text-ink-mute">
-                  Grammar and ad-libs set aside. The rule beneath each word is its share of the most-used
-                  {signature?.staple
-                    ? `; “${signature.staple.word}” turns up in ${signature.staple.songs} of ${s.song_count} songs`
+                  Grammar and ad-libs set aside, and words heard in only a song or two. The rule beneath each
+                  word is its share of the most-used
+                  {topStaple && topStapleSongs
+                    ? `; “${topStaple}” turns up in ${topStapleSongs} of ${s.song_count} songs`
                     : ""}
                   .
                 </p>
@@ -547,7 +572,7 @@ function ArtistView({ data }: { data: ArtistPayload }) {
             {/* Search Box */}
             <input
               type="text"
-              placeholder="Search title or album..."
+              placeholder="Find a song"
               className="field text-sm py-1.5 px-1 max-w-xs flex-1 sm:flex-initial"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

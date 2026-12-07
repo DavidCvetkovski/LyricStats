@@ -122,3 +122,10 @@ def test_line_times_are_dropped_when_the_texts_do_not_match():
 def test_reading_refuses_an_empty_text_and_a_libretto():
     assert reading("x", "") is None
     assert reading("x", "word " * 2001) is None
+
+
+def test_song_stats_never_takes_a_music_note_for_the_hook():
+    plain = "\n".join(["♪", "I'm the bad guy", "♪", "duh", "♪", "I'm the bad guy", "♪", "I'm the bad guy"])
+    st = song_stats("Bad Guy", plain, None, None)
+    assert st["top_line"] == "i'm the bad guy"
+    assert st["top_line_n"] == 3

@@ -14,7 +14,7 @@ money or creates an account; every partner is an env var on the `lyricstats`
 | Per-artist metadata | `app/page.tsx` | `/?name=X` gets its own title, description, canonical and card, so artist pages can rank and preview. |
 | Listen on / Tour dates | `components/MusicLinks.tsx`, `lib/money.ts` | Spotify, Apple Music (affiliate), YouTube Music, Ticketmaster (affiliate). Click events tracked. |
 | Journal by email + tip jar | `components/SupportBox.tsx` | Owned audience for each new issue; small direct support. |
-| About / methodology / contact, privacy | `/about`, `/privacy` | First-time testers' and the journalist's top trust blocker; also required by AdSense and affiliate programs. |
+| About (contact, affiliate disclosure), privacy; methodology comes from PR 7 | `/about`, `/privacy`, `/methodology` | First-time testers' and the journalist's top trust blocker; also required by AdSense and affiliate programs. |
 | Analytics | `components/Analytics.tsx`, `lib/track.ts` | Vercel Web Analytics (cookieless) always; GA4 when configured. Events: `artist_view`, `wrapped_build`, `share`, `outbound_click`, `newsletter_signup`, `support_click`. |
 | Display ads (off) | `components/AdSlot.tsx` | One labelled slot under the artist page, empty until AdSense is set. Don't turn on below ~10k visits/month. |
 

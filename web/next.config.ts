@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: true,
       },
+      { source: "/about", destination: "/methodology", permanent: false },
     ];
   },
   async rewrites() {
