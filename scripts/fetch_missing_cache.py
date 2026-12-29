@@ -12,11 +12,13 @@ import sqlite3
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from lyricstats import db, fetch
+from lyricstats.config import GENIUS_TOKEN
 
 
 def main() -> None:
-    token = "nsA7LEc-u2ZOyeCsa0ESU83pj7alMAfY4NjEph0_O-t9-n437vBxnZbTkxRallx8"
-    headers = {"Authorization": f"Bearer {token}"}
+    if not GENIUS_TOKEN:
+        sys.exit("GENIUS_TOKEN is not set. Add it to .env (see .env.example).")
+    headers = {"Authorization": f"Bearer {GENIUS_TOKEN}"}
 
     # 1. Get all cached song titles for Taylor Swift
     conn = sqlite3.connect("data/lyricstats.db")
